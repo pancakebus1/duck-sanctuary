@@ -1,0 +1,27 @@
+// state.js: Saved game, earning formulas and sounds.
+const KEY='duck-v1',WATER=[7,11,12,13,17],$=id=>document.getElementById(id);
+let S={p:0,dew:0,down:0,tasks:[],done:0,hat:0,boost:0,last:Date.now(),focus:0,streak:0,sd:0,shield:2,shell:3,cd:0,rows:5,silos:[],siloOwned:2,cds:{},deco:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+S.lv=[0,1,2,3,4,5,6].map(i=>S.lv?.[i]||1);S.pos=[0,1,2,3,4,5,6].map(i=>S.pos?.[i]??null);S.own=S.own||[true,true,false,false];
+S.own[4]=S.own[5]=S.own[6]=true;
+// give every pond a coop once, in the first free corner or spot
+if(!S.coopSet){S.coopSet=1;const free=[20,24,0,4,...Array(25).keys()].find(t=>!WATER.includes(t)&&!S.pos.includes(t)&&!(S.silos||[]).includes(t)&&!(S.deco||[]).includes(t));S.pos[6]=free??null}S.ducks=S.ducks||3;
+let tab=null,placing=null,key='',ac,amb,playing=false;
+const GROW=[3000,15000,50000];
+const SILO=svg(`<path d="M25 40h50v48H25z" fill="#e9c27a" ${O}/><path d="M25 57h50M25 73h50" ${O}/><circle cx="50" cy="32" r="24" fill="#ffe07a" ${O}/><circle cx="41" cy="28" r="4"/><circle cx="59" cy="28" r="4"/><ellipse cx="50" cy="39" rx="11" ry="6" fill="#ff9f43" ${O}/>`);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('note').textContent='This browser isn’t saving progress.'}};
+const near=i=>S.pos.some((p,j)=>j<4&&j!==i&&p!==null&&Math.abs(p%5-S.pos[i]%5)+Math.abs((p/5|0)-(S.pos[i]/5|0))===1);
+const rate=i=>S.pos[i]===null?0:ST[i].r*S.lv[i]*2**(S.lv[i]/25|0)*(near(i)?1.25:1)*TIERS[S.tier].x*(1+.05*S.feathers*(1+.1*E('hearth')))*(1+.15*R('spoon'))*(1+.1*R('paddle'))*(1+.05*(S.relics||0))*(S.traits.legacy?1.1:1)*(S.tier>=1&&i===3?2:1)*(S.tier>=2&&S.pos[4]!==null?1.2:1)*(S.tier>=5&&i===2?3:1)*(S.tier>=7?1.5:1);
+const cost=i=>Math.floor(50*1.18**(S.lv[i]-1)*(i+1));
+const day=()=>new Date().toDateString();
+const dayNo=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
+const snd=()=>S.snd||(S.snd={m:true,s:true,mv:.4,sv:.7});
+function note(f,len,vol,type='sine',at=0,to){ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(Math.max(.001,vol),t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
+function blip(f=520){const v=snd();if(v.s&&v.sv>0)note(f,.2,.16*v.sv,'sine',0,f*1.25)}
+function sound(){
+  if(amb){amb.stop();amb=null;return}
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);b.getChannelData(0).forEach((_,i,a)=>a[i]=Math.random()*2-1);
+  amb=ac.createBufferSource();amb.buffer=b;amb.loop=true;const f=ac.createBiquadFilter(),g=ac.createGain();f.frequency.value=450;g.gain.value=.05;window.ag=g;amb.connect(f).connect(g).connect(ac.destination);amb.start();
+}
