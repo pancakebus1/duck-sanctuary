@@ -6,10 +6,10 @@ document.addEventListener('click',e=>{
   else if(a==='place'){S.pick=null;close_();tab=null;const v='sd'.includes(b.dataset.i)?b.dataset.i:i;placing=placing===v?null:v;scrollTo(0,0);$('note').textContent=placing===null?'':'Tap a dashed spot. Side-by-side stations earn 25% more.'}
   else if(a==='tile'){if(placing===null){const s=S.pos.indexOf(i);s<0?thing(i):info(s);return}if(placing==='m'){const a=S.silos.includes(from)?S.silos:S.deco;a[a.indexOf(from)]=i;if(S.style[from]){S.style[i]=S.style[from];delete S.style[from]}}else if(placing==='s')S.silos.push(i);else if(placing==='d'&&S.pick){if(S.stock[S.pick]){S.stock[S.pick]--;S.deco.push(i);S.style[i]=PREMIUM[S.pick][0]}S.pick=null}else if(placing==='d'){if(S.p>=300){S.p-=300;S.deco.push(i)}}else S.pos[placing]=i;placing=null;$('note').textContent='';setTimeout(waddle,50)}
   else if(a==='up'&&S.p>=cost(i)){S.p-=cost(i);S.lv[i]++}
-  else if(a==='buy'&&S.p>=ST[i].c){S.p-=ST[i].c;S.own[i]=true}
+  else if(a==='buy'&&S.p>=price(i)){S.p-=price(i);S.own[i]=true}
   else if(a==='focus'){S.focus=S.focus?0:Date.now()+15e5;setTimeout(waddle,50)}
   else if(a==='add'){const name=$('title').value.trim();if(!name)return;S.tasks.push({name,daily:$('daily').checked})}
-  else if(a==='do'){const t=S.tasks[i],d=dayNo();if(d!==S.sd){const gap=d-S.sd;if(gap===2&&S.shield){S.shield--;S.streak++}else S.streak=gap===1?S.streak+1:1;if(S.streak%7===0)S.shield=Math.min(2+E('shield'),S.shield+1);S.sd=d}S.dew+=3;S.done++;S.qd={d:day(),n:S.qd&&S.qd.d===day()?S.qd.n+1:1};boost(15);if(t.daily)t.on=day();else S.tasks.splice(i,1)}
+  else if(a==='do'){const t=S.tasks[i],d=dayNo();if(d!==S.sd){const gap=d-S.sd;if(gap===2&&S.shield){S.shield--;S.streak++}else S.streak=gap===1?S.streak+1:1;if(S.streak%7===0)S.shield=Math.min(2+E('shield'),S.shield+1);S.sd=d}S.dew+=3;S.weed+=3;S.done++;S.qd={d:day(),n:S.qd&&S.qd.d===day()?S.qd.n+1:1};boost(15);if(t.daily)t.on=day();else S.tasks.splice(i,1)}
   else if(a==='del')S.tasks.splice(i,1);
   else if(a==='boost'&&S.dew>=10){S.dew-=10;boost(30)}
   else if(a==='hat'&&S.down>=5){S.down-=5;S.hat++}
@@ -40,7 +40,7 @@ document.addEventListener('click',e=>{
   else if(a==='move'){close_();from=i;placing='m';$('note').textContent='Tap a dashed spot to move it.'}
   else if(a==='toss'){const k=S.silos.indexOf(i);if(k>=0)S.silos.splice(k,1);else{S.deco[S.deco.indexOf(i)]=null;const k=Object.keys(PREMIUM).find(k=>PREMIUM[k][0]===S.style[i]);if(k){S.stock[k]=(S.stock[k]||0)+1;delete S.style[i]}else S.p+=300}close_()}
   else if(a==='map'){ladder();return}
-  else if(a==='ascend'){const n=TIERS[S.tier+1];if(n&&S.p>=n.c&&levels()>=n.lv){S.p-=n.c;S.tier++;close_();$('note').textContent=`Welcome to ${n.n}!`;track('tier')}}
+  else if(a==='ascend'){const n=TIERS[S.tier+1];if(n&&S.p>=n.c&&levels()>=n.lv){S.p-=n.c;S.tier++;PROD.forEach(n=>{S.lv[n]=1;S.pos[n]=null;S.own[n]=n===0});close_();$('note').textContent=`Welcome to ${n.n}!`;track('tier')}}
   else if(a==='migrate'){ask('Migrate for the season?',`You get ${gain()} Golden Feathers (+5% each, forever). Pebbles and station levels reset. Ducks, hats, buildings and your sanctuary stay.<br><br>${btn('fly','Migrate',`class="go"`)} ${btn('wait','Not yet')}`);return}
   else if(a==='fly'&&S.tier>=4&&gain()>=3){S.feathers+=gain();S.p=0;S.lv=S.lv.map(()=>S.traits.start?25:1);if(!S.traits.auto)S.res={};close_();track('migrate')}
   else if(a==='research'){research();return}
@@ -63,10 +63,10 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='title')document.querySelector('[data-a=add]').click()});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){tab=null;draw()}});
 // STATS: paste your Google Apps Script web app address between the quotes
-const STATS_URL='';
+const STATS_URL=(window.DUCK_CONFIG||{}).stats||'';
 S.id=S.id||Math.random().toString(36).slice(2,8);S.born=S.born||Date.now();
 function track(ev,extra){if(!STATS_URL||admin)return;
-  fetch(STATS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({player:S.id,ev,hours:+((Date.now()-S.born)/36e5).toFixed(2),pebbles:Math.floor(S.p),levels:S.lv.slice(0,4).reduce((a,b)=>a+b),stations:S.own.slice(0,4).filter(Boolean).length,ducks:S.ducks,rows:S.rows,quests:S.done,tier:S.tier+1,feathers:S.feathers,...extra})}).catch(()=>{})}
+  fetch(STATS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({player:S.id,ev,hours:+((Date.now()-S.born)/36e5).toFixed(2),pebbles:Math.floor(S.p),levels:PROD.reduce((a,n)=>a+S.lv[n],0),stations:PROD.map(n=>S.own[n]).filter(Boolean).length,ducks:S.ducks,rows:S.rows,quests:S.done,tier:S.tier+1,feathers:S.feathers,...extra})}).catch(()=>{})}
 // name, multiplier, pebble cost, total station levels, perk, grass, water, corner decor
 const TIERS=[['Willow Pond',1,0,0,'Where it all began.','','','🌳🌲🍄🌷'],
 ['Reed Creek Mill',5,5e4,40,'The mill makes double.','#c9d98a','#8fcfe8','🌾🌾🪵🌻'],
@@ -78,17 +78,19 @@ const TIERS=[['Willow Pond',1,0,0,'Where it all began.','','','🌳🌲🍄🌷'
 ['Solstice Sky Terrace',1e6,2e11,430,'All stations make 50% more.','#cfc4f0','#d6ecff','☁️🎐🪷☀️'],['Rubber Ducky Bay',1e7,4e12,520,'Rubber ducks visit more often and pay double.','#ffe9a8','#8fdcf5','🛁🫧🧼🐤']].map(([n,x,c,lv,perk,g,w,d])=>({n,x,c,lv,perk,g,w,d}));
 S.tier=S.tier||0;S.feathers=S.feathers||0;
 const fmt=n=>Math.floor(n).toLocaleString('en',n>=1e4?{notation:'compact',maximumFractionDigits:1}:{});
-const levels=()=>S.lv.slice(0,4).reduce((a,b)=>a+b);
+const levels=()=>PROD.reduce((a,n)=>a+S.lv[n],0);
 function skin(){const t=TIERS[S.tier],m=$('map');for(const[k,v]of[['--grass',t.g],['--water',t.w]])v?m.style.setProperty(k,v):m.style.removeProperty(k);
   const icons=[...new Intl.Segmenter().segment(t.d)].map(x=>x.segment);document.querySelectorAll('.deco').forEach((e,i)=>e.textContent=icons[i]);
-  m.classList.toggle('gold',!!S.traits.gold);$('tierbtn').textContent=`🗺️ ${t.n} · ${fmt(t.x)}×`}
+  m.classList.toggle('gold',!!S.traits.gold);document.body.dataset.tier=S.tier;const w=$('world');w.style.setProperty('--ground',t.g||'#b5d995');
+  $('ring').innerHTML=Array.from({length:14},(_,n)=>{const a=n/14*6.283+.2;return `<span style="left:${50+48*Math.cos(a)}%;top:${50+48*Math.sin(a)}%">${icons[n%icons.length]}</span>`}).join('');
+  $('tierbtn').textContent=`🗺️ ${t.n} · ${fmt(t.x)}×`}
 function ladder(){const t=TIERS[S.tier],n=TIERS[S.tier+1],L=levels();
-  ask(`${t.n}, tier ${S.tier+1} of ${TIERS.length}`,`${t.perk}<br><br>`+(n?`<b>Next: ${n.n} (${fmt(n.x)}×)</b><br>${n.perk}<br>Station levels: ${L} of ${n.lv}<br>${btn('ascend','Move for '+fmt(n.c)+' 🪨',L>=n.lv?`class="go" data-need="p:${n.c}"`:'disabled')}`:'You’ve reached the top.')+(S.tier>=4?`<br><br>Golden Feathers: ${S.feathers} (+${5*S.feathers}%)<br>${btn('migrate','Migrate',gain()>=3?'':'disabled')}`:'')+`<br><br>${btn('research','Research and more')} ${btn('wait','Close')}`);top_()}
+  ask(`${t.n}, tier ${S.tier+1} of ${TIERS.length}`,`${t.perk}<br><br><i>Moving resets every station. You keep the cauldron, buy the rest again and pay higher prices.</i><br><br>`+(n?`<b>Next: ${n.n} (${fmt(n.x)}×)</b><br>${n.perk}<br>Station levels: ${L} of ${n.lv}<br>${btn('ascend','Move for '+fmt(n.c)+' 🪨',L>=n.lv?`class="go" data-need="p:${n.c}"`:'disabled')}`:'You’ve reached the top.')+(S.tier>=4?`<br><br>Golden Feathers: ${S.feathers} (+${5*S.feathers}%)<br>${btn('migrate','Migrate',gain()>=3?'':'disabled')}`:'')+`<br><br>${btn('research','Research and more')} ${btn('wait','Close')}`);top_()}
 setInterval(()=>{if(S.tier<3||document.hidden||playing||document.querySelector('.boat')||Math.random()>.5)return;
   const k=document.createElement('button');k.className='kid boat';k.dataset.a='boat';k.setAttribute('aria-label','Trade boat');k.textContent='⛵';k.style.top='44%';k.onanimationend=()=>k.remove();$('map').append(k)},60000);
 S.res=S.res||{};S.epic=S.epic||{};S.traits=S.traits||{};S.plumes=S.plumes||0;S.relics=S.relics||0;
 const R=k=>S.res[k]||0,E=k=>S.epic[k]||0;
-const gain=()=>Math.max(0,(levels()-(S.traits.start?96:0))/20|0);
+const gain=()=>Math.max(0,(levels()-(S.traits.start?192:0))/20|0);
 const badge=i=>S.lv[i]>=1000?' 🥇':S.lv[i]>=500?' 🥈':S.lv[i]>=250?' 🥉':'';
 // name, first cost
 const COMMON={spoon:['Better Wooden Spoons, +15% value',2000],paddle:['Faster Paddling, +10%',5000],basket:['Bigger Market Basket, +30 min away',3000]};
@@ -110,7 +112,7 @@ async function photo(f){const m=$('map'),q=m.getBoundingClientRect(),c=document.
   const items=[...$('tiles').children,...$('ducks').children].filter(e=>e.style.display!=='none').sort((a,b)=>a.style.zIndex-b.style.zIndex);
   for(const e of items){const r=e.getBoundingClientRect(),v=e.querySelector('svg'),X=(r.left-q.left)*k,Y=(r.top-q.top)*k,w=r.width*k;
     if(!v){x.font=w*.5+'px serif';x.fillText(e.textContent,X+w*.2,Y+w*.65);continue}
-    const n=v.cloneNode(true),box=v.viewBox.baseVal,h=w*box.height/box.width;n.setAttribute('width',w);n.setAttribute('height',h);
+    const n=v.cloneNode(true);n.querySelectorAll('[filter]').forEach(e=>e.removeAttribute('filter'));const box=v.viewBox.baseVal,h=w*box.height/box.width;n.setAttribute('width',w);n.setAttribute('height',h);
     const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(n));try{await im.decode()}catch(z){continue}
     x.save();if(e.firstChild.style?.transform.includes('-1')){x.translate(2*X+w,0);x.scale(-1,1)}x.drawImage(im,X,Y,w,h);x.restore()}
   if(f){x.fillStyle=['','#ffb04744','#4a5ab044'][f];x.fillRect(0,0,W,c.height)}
@@ -140,7 +142,7 @@ if(!still){setInterval(()=>{if(document.hidden)return;const r=Math.random();if(r
 let from=null;
 function thing(t){const silo=S.silos.includes(t);if(!silo&&!S.deco.includes(t))return;
   ask(silo?'Duck silo':'Pond decoration',(silo?'Stores 30 minutes of away earnings.':'A little something pretty. Removing it returns 300 🪨.')+`<br><br>${btn('move','Move',`data-i="${t}"`)} ${btn('toss','Remove',`data-i="${t}"`)} ${btn('wait','Close')}`)}
-setInterval(()=>{if(document.hidden||playing||document.querySelector('.kid')||!S.pos.slice(0,4).some(p=>p!==null)||Math.random()>(S.tier>=8?.7:.35))return;
+setInterval(()=>{if(document.hidden||playing||document.querySelector('.kid')||!PROD.some(n=>S.pos[n]!==null)||Math.random()>(S.tier>=8?.7:.35))return;
   const k=document.createElement('button');k.className='kid';k.dataset.a='kid';k.setAttribute('aria-label','Rubber duck');k.innerHTML=RUBBER;k.style.top=30+Math.random()*50+'%';k.onanimationend=e=>{if(e.target===k)k.remove()};$('map').append(k)},30000);
 draw();tick();sky();track('open');save();
 if(!S.seen){S.seen=1;save();ask('Welcome to your pond',`Place a station from Build to start earning. Add quests for boosts, and tap visiting rubber ducks for gifts.${STATS_URL?' This test version records anonymous scores and progress.':''}<br><br>${btn('wait','Start')} ${btn('e-tour','Take the tour')}`)}setInterval(pops,3000);setInterval(sky,6e5);setInterval(waddle,3200);setInterval(tick,500);setInterval(save,5000);addEventListener('pagehide',save);

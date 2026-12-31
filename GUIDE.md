@@ -5,7 +5,7 @@
   - `index.html`: the page layout.
   - `css/styles.css`: colors, layout, animations.
   - `js/`: loaded in this order, sharing one set of variables:
-    `art.js`, `state.js`, `ducks.js`, `ui.js`, `games.js`, `extras.js`, `online.js`, `main.js`.
+    `art.js`, `state.js`, `ducks.js`, `ui.js`, `games.js`, `extras.js`, `cloud.js`, `online.js`, `main.js`.
 - `stats/stats-script.gs`: the Google Sheets analytics receiver.
 - `package.json`, `capacitor.config.json`: for the iPhone app.
 
@@ -24,20 +24,12 @@
 | Upgrade price curve | `cost` in state.js |
 | Game rewards and cooldowns | `GAMES` in games.js (last two numbers: pay, minutes) |
 | Sanctuary tiers | `TIERS` in main.js |
-| Analytics address | `STATS_URL` in main.js |
+| Analytics address | `stats` in docs/config.js |
 
 Keep the `duck-v1` key and existing `S` names, or players lose progress.
 
 ## Run it
 Open `docs/index.html` in a browser.
-
-## Put it on GitHub Pages
-1. Upload the contents of this folder to your repository (drag the folders in so they keep their structure).
-2. Settings → Pages → Deploy from a branch → `main`, folder `/docs`.
-3. If your old single `index.html` is in the repository root, delete it. The address stays the same, so saves remain.
-
-## Analytics
-Sheet → Extensions → Apps Script → paste the stats script → Deploy as web app (Execute as: Me, access: Anyone). Paste the `/exec` address into `STATS_URL`. Tell players you collect anonymous stats.
 
 ## Art handoff
 Ask for transparent PNGs or SVGs: ducks per species (walk, work, rest, swim), 4 stations, nest, mushroom, coop, silo, decorations, background, app icon (1024×1024).
@@ -60,10 +52,35 @@ Before release:
 - Add a privacy note covering analytics, and declare it in App Store Connect.
 - App progress starts fresh; use Shop → Save backup to move a pond over.
 
-## Going online (not switched on yet)
-1. Create a Supabase project, run `server/schema.sql`, and enable anonymous sign-ins.
-2. Replace the three functions in `Online` (online.js) with calls to it.
-3. Pay like rewards, race results, codes and purchases from server functions, never the browser.
-4. Sell Golden Eggs through Apple in-app purchase in the iOS app, and verify receipts on the server.
-5. Add name moderation, reporting and a privacy policy before strangers can visit.
-6. Remove the browser admin and promo codes before public release.
+
+## Update GitHub from Terminal (Mac)
+First time only (replace YOURNAME):
+
+    cd ~
+    git clone https://github.com/YOURNAME/duck-sanctuary.git
+
+Every update, after downloading the new zip:
+
+    cd ~/duck-sanctuary
+    git pull
+    rm -rf /tmp/duck-new
+    unzip -q ~/Downloads/duck-sanctuary.zip -d /tmp/duck-new
+    cp -R /tmp/duck-new/duck-sanctuary/. .
+    git add -A
+    git status
+    git commit -m "Update game"
+    git push
+
+- If Safari unzipped the download already, replace the unzip and cp lines with `cp -R ~/Downloads/duck-sanctuary/. .`
+- A newer download may be named `duck-sanctuary (1).zip`; delete old ones first.
+- If Git asks for a password, run `gh auth login` (GitHub CLI) once.
+- Once only: `cp docs/config.example.js docs/config.js`, fill it in, then add, commit and push.
+- Pages setting: branch `main`, folder `/docs`. Wait a few minutes, then reload with Cmd+Shift+R.
+
+## Turn on accounts, leaderboard and visits (free Supabase project)
+1. Create a project at supabase.com. Open SQL Editor, paste `server/schema.sql`, run it once.
+2. Authentication → Sign In / Providers → Email: turn off “Confirm email” while testing.
+3. Copy the project URL and the publishable (anon) key into `url` and `key` in docs/config.js. Never use the secret or service_role key.
+4. Commit and push, then use Shop → Account.
+
+Scores are reported by each player’s browser, so they can be faked. Add server checks before a public launch, plus name moderation and a privacy policy.

@@ -20,7 +20,7 @@ function premiumPets(){const box=$('ducks');box.querySelectorAll('.pet').forEach
   if(box.children.length)S.pets.forEach(k=>{if(box.querySelector(`[data-k="${k}"]`))return;const e=document.createElement('div');e.className='duck baby legacy pet';e.dataset.k=k;e.style.left='40%';e.style.top='50%';e.innerHTML=`<span>${duck(1,'')}</span><small>${PREMIUM[k][0]}</small>`;e.firstChild.firstChild.style.filter=PREMIUM[k][1];box.append(e)})}
 const shop=()=>ask(`Premium store: ${S.eggs} 🥚`,'Golden Eggs will be sold for real money. Purchases aren’t switched on yet, so nothing here can charge you.'+Object.entries(PREMIUM).map(([k,v])=>{const pet=k==='galaxy'||k==='ruby',own=pet&&S.pets.includes(k);
   return row(`${pet?'🦆 '+v[0]:v[0]+' '+v[1]}${S.stock[k]?` (${S.stock[k]} to place)`:''}`,(own?'Owned':btn('x-buy',v[2]+' 🥚',`data-i="${k}" ${S.eggs<v[2]?'disabled':''}`))+(S.stock[k]?' '+btn('x-put','Place',`data-i="${k}"`):''))}).join('')+btn('wait','Close'));
-const hub=async()=>{const[ponds,board]=[await Online.ponds(),await Online.board()];
+const hub=async()=>{if(auth&&CFG.url)return cloudHub().catch(x=>{$('note').textContent=x.message;close_()});const[ponds,board]=[await Online.ponds(),await Online.board()];
   ask('Neighborhood preview','Sample ponds and players until the server is set up.'+ponds.map(q=>row(`<b>${q.name}</b><br>${[...q.items].map(i=>btn('x-poke',i)).join('')}`,btn('x-like','💗 Like',`data-i="${q.id}"`))).join('')
   +'<p><b>Leaderboard</b> (total station levels)</p>'+board.map((r,n)=>row(`${n+1}. ${r[0]}`,r[1])).join('')+`<p><b>Practice duck race</b></p>${['Mallard','Pekin','Mandarin'].map((n,i)=>btn('x-race','Back '+n,`data-i="${i}"`)).join(' ')}<br><br>${btn('wait','Close')}`)};
 function race(pick){if(S.raced===day())return void($('note').textContent='One practice race a day. Come back tomorrow.',close_());S.raced=day();
@@ -43,5 +43,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a^="x-"]')
   else if(a==='buy'){const c=PREMIUM[k][2];if(S.eggs>=c){S.eggs-=c;if(k==='galaxy'||k==='ruby')S.pets.push(k);else S.stock[k]=(S.stock[k]||0)+1;save();shop()}}
   else if(a==='put'){S.pick=k;close_();tab=null;placing='d';$('note').textContent='Tap a dashed spot.'}
   else if(a==='set'&&admin){for(const w in WALLET)S[w]=Math.max(0,+$('w-'+w).value||0);save();panel_()}
-  else if(a==='all'&&admin){S.tier=TIERS.length-1;S.rows=8;S.ducks=8;S.own=S.own.map(()=>true);S.lv=S.lv.map((v,i)=>i<4?Math.max(v,150):v);save();panel_()}
+  else if(a==='all'&&admin){S.tier=TIERS.length-1;S.rows=8;S.ducks=SP.length;S.own=S.own.map(()=>true);S.lv=S.lv.map((v,i)=>isProd(i)?Math.max(v,150):v);save();panel_()}
   else if(a==='end')adminEnd()});

@@ -13,15 +13,15 @@ function sky(){
 const T=45000,els=[];
 // one duck is always off shift, so a full kitchen needs one more duck than stations
 function plan(n){
-  const on=[0,1,2,3].filter(i=>S.pos[i]!==null),D=S.ducks-(S.trip?1:0),W=Math.min(on.length,D-1),job=[];
+  const on=PROD.filter(i=>S.pos[i]!==null),D=S.ducks-(S.trip?1:0),W=Math.min(on.length,D-1),job=[];
   for(let j=0;j<W;j++)job[(n+j)%D]='w'+on[(n+j)%on.length];
   for(let j=W;j<D;j++){const d=(n+j)%D;job[d]=(n+j-W)%2?'p':'r'}
   return{job,W,P:on.length};
 }
-const working=()=>[...$('ducks').children].filter(e=>e.dataset.there&&e.dataset.s[0]==='w').map(e=>+e.dataset.s[1]);
+const working=()=>[...$('ducks').children].filter(e=>e.dataset.there&&e.dataset.s[0]==='w').map(e=>+e.dataset.s.slice(1));
 function show(el,d,st){
   const h=HATS[S.hat],k=st[0];el.className='duck '+({w:'work',r:'rest',p:'play',i:'coop',f:'study'}[k]||'roam');
-  el.firstChild.innerHTML=k==='w'?duck(d,h).replace('0 0 100 100','0 0 135 100').replace('</svg>',`<g class="t t${st[1]}">${TOOLS[st[1]]}</g>${hand(0,SP[d][1])}</svg>`):duck(d,h,k==='r');
+  el.firstChild.innerHTML=k==='w'?duck(d,h).replace('0 0 100 100','0 0 135 100').replace('</svg>',`<g class="t t${st.slice(1)%4}">${TOOLS[st.slice(1)%4]}</g>${hand(0,SP[d][1])}</svg>`):duck(d,h,k==='r');
   el.style.width=k==='w'?'23%':k==='i'?'13%':'17%';
 }
 function act(){
@@ -32,8 +32,8 @@ function act(){
     if(!box.children.length)box.innerHTML=[30,62].map(x=>`<div class="duck roam baby" style="left:${x}%;top:82%"><span>${duck(1,'')}</span></div>`).join('');
     let el=els[d];
     if(!el){el=document.createElement('div');el.innerHTML=`<span></span><small>${SP[d][0]}</small>`;el.style.left=10+d*11+'%';el.style.top='75%';el.className='duck roam';box.append(el);els[d]=el}
-    let st=j,at=S.pos[j[0]==='w'?+j[1]:j==='r'?4:5];
-    if(j==='p'&&(at===null||d%2)){st='s';at=null}else if(at===null){st='i';at=S.pos[6];if(at===null)st='s'}
+    let st=j,at=S.pos[j[0]==='w'?+j.slice(1):j==='r'?4:5];
+    if(j==='p'&&S.pos[11]!==null&&!(d%2))at=S.pos[11];else if(j==='p'&&(at===null||d%2)){st='s';at=null}else if(at===null){st='i';at=S.pos[6];if(at===null)st='s'}
     if(S.focus&&st[0]!=='w')st='f';
     const id=st+','+at+','+S.hat+','+S.rows;if(el.dataset.id===id)return;
     el.dataset.id=id;el.style.visibility='';el.dataset.s=st;delete el.dataset.there;clearTimeout(el.t);
@@ -42,7 +42,7 @@ function act(){
     const c=at%5,r=at/5|0,w=st[0]==='w',H=S.rows;
     const pool=st==='p',x=st==='r'?c*20+3.5+(d%3-1)*3:pool?c*20+3.5+(d%3-1)*4:st==='i'?c*20+4:w?(c?c*20-11:9):Math.min(82,c*20+(d%3-1)*7+2),y=st==='r'?(r+.08)*100/H:pool?(r-.15+d%2*.08)*100/H:st==='i'?(r+.2)*100/H:(r*20+(w?1:d%3*3-1))*5/H;
     el.firstChild.style.transform=(w?!c:x<parseFloat(el.style.left))?'scaleX(-1)':'';el.style.left=x+'%';el.style.top=y+'%';depth(el);if(pool||st==='r')el.style.zIndex=r*10+10+d%2;
-    el.t=setTimeout(()=>{el.dataset.there=1;show(el,d,st);if(st==='i')el.style.visibility='hidden';if(st==='p'||st==='r'){el.style.width='13%'}if(!w)el.firstChild.style.transform=''},2900);
+    el.t=setTimeout(()=>{el.dataset.there=1;show(el,d,st);if(st==='i')el.style.visibility='hidden';if(st==='p'||st==='r'){el.style.width='13%'}el.classList.toggle('slide',st==='p'&&at===S.pos[11]);if(!w)el.firstChild.style.transform=''},2900);
   });
 }
 const depth=el=>el.style.zIndex=Math.round((parseFloat(el.style.top)*S.rows/100+.85)*10);

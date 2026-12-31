@@ -11,7 +11,7 @@ setInterval(()=>{const v=snd();if(!ac||ac.state!=='running'||document.hidden||!v
 document.addEventListener('pointerdown',()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()},true);
 function settings(){const v=snd(),line=(k,vk,name)=>`<div class="card"><span>${name}<br><input type="range" min="0" max="1" step="0.05" value="${v[vk]}" data-vol="${vk}" aria-label="${name} volume"></span>${btn('e-toggle',v[k]?'On':'Off',`data-i="${k}"`)}</div>`;
   ask('Settings',line('m','mv','Music')+line('s','sv','Sound effects')+`<br>${btn('e-tour','Tutorial')} ${btn('e-credits','Credits')} ${btn('wait','Close')}`)}
-function tip(){const list=[];[0,1,2,3].forEach(i=>{if(S.pos[i]===null)return;const c=cost(i),now=rate(i);S.lv[i]++;const gain=rate(i)-now;S.lv[i]--;list.push({c,gain,i})});
+function tip(){const list=[];PROD.forEach(i=>{if(S.pos[i]===null)return;const c=cost(i),now=rate(i);S.lv[i]++;const gain=rate(i)-now;S.lv[i]--;list.push({c,gain,i})});
   if(!list.length)return ask('Tip','Place a station from Build first. Then I can suggest upgrades.<br><br>'+btn('wait','OK'));
   const can=list.filter(u=>u.c<=S.p).sort((a,b)=>b.gain/b.c-a.gain/a.c)[0],u=can||list.sort((a,b)=>a.c-b.c)[0];
   ask(can?'Best upgrade right now':'Almost there',`<b>${ST[u.i].n}</b> to level ${S.lv[u.i]+1}<br>+${fmt(u.gain*10)/10||u.gain.toFixed(1)} pebbles per second for ${fmt(u.c)} 🪨<br><br>${can?btn('e-up','Upgrade',`class="go" data-i="${u.i}"`):`You need ${fmt(u.c-S.p+1)} more.<br><br>`} ${btn('wait','Close')}`)}
@@ -28,3 +28,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='e-up'){const i=+k;if(S.p>=cost(i)){S.p-=cost(i);S.lv[i]++;[660,880,1100].forEach((f,n)=>setTimeout(()=>blip(f),n*80));track('up');setTimeout(tip,0)}}
   else if(a==='ascend')[523,659,784,1047].forEach((f,n)=>setTimeout(()=>blip(f),n*120));
   else if(a==='up')[660,880].forEach((f,n)=>setTimeout(()=>blip(f),n*90))});
+const CUPS=[['Bronze',1e4,'#b87333',{dew:10},'10 💧'],['Silver',1e5,'#a9b4bd',{down:5},'5 ✨'],['Gold',1e6,'#e6b422',{shell:3},'3 🐚'],['Platinum',1e7,'#7fd6d0',{eggs:5},'5 🥚'],['Diamond',1e8,'#6ab7ff',{eggs:15,plumes:1},'15 🥚 1 plume']];
+const feed=()=>ask(`Feed your ducks: ${S.weed} 🌿`,'Each level makes that duck’s station 5% faster. Quests and games earn duckweed.'+Array.from({length:S.ducks},(_,d)=>{const L=S.dl[d]||0,c=5*(L+1);return `<div class="card"><span>${SP[d][0]}, level ${L}</span>${btn('t-eat','Feed '+c+' 🌿',`data-i="${d}" ${S.weed<c?'disabled':''}`)}</div>`}).join('')+btn('wait','Close'));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a^="t-"]');if(!b)return;const a=b.dataset.a,k=b.dataset.i;
+  if(a==='t-feed')feed();else if(a==='t-eat'){const c=5*((S.dl[k]||0)+1);if(S.weed>=c){S.weed-=c;S.dl[k]=(S.dl[k]||0)+1;feed();blip(700)}}
+  else if(a==='t-cup'&&!S.claimed[k]){const[n,c]=k.split('-');if((S.earn[n]||0)>=CUPS[c][1]*TIERS[n].x){S.claimed[k]=1;for(const w in CUPS[c][3])S[w]+=CUPS[c][3][w]}}});

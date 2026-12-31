@@ -19,13 +19,13 @@ function ask(t,h){$('gh').innerHTML=`<b>${t}</b><br>${h}`;$('game').style.displa
 let peek=null;
 const close_=()=>{peek=null;$('modal').style.display='none'};
 function info(i){if(i<0)return;const t=ST[i];peek=i;
-  ask(t.n,(i<4?`Level ${S.lv[i]}${badge(i)}<br>${rate(i).toFixed(1)} 🪨 per second${near(i)?' with neighbor bonus':''}<br>${working().includes(i)?'Duck working':'Paused, waiting for a duck'}`:i===6?nests():'A spot for off-shift ducks')+`<br><br>${btn('place','Move',`data-i="${i}"`)} ${btn('remove','Put away',`data-i="${i}"`)} ${i<4?btn('up','Upgrade '+fmt(cost(i)),`class="go" data-i="${i}" data-need="p:${cost(i)}"`):''} ${btn('wait','Close')}`);top_()}
+  ask(t.n,(isProd(i)?`Level ${S.lv[i]}${badge(i)}<br>${rate(i).toFixed(1)} 🪨 per second${near(i)?' with neighbor bonus':''}<br>${working().includes(i)?'Duck working':'Paused, waiting for a duck'}`:i===6?nests():'A spot for off-shift ducks')+`<br><br>${btn('place','Move',`data-i="${i}"`)} ${btn('remove','Put away',`data-i="${i}"`)} ${isProd(i)?btn('up','Upgrade '+fmt(cost(i)),`class="go" data-i="${i}" data-need="p:${cost(i)}"`):''} ${btn('wait','Close')}`);top_()}
 function play(id){
   const[name,help,pay,mins]=GAMES[id],g=$('game'),timers=[],every=(f,ms)=>timers.push(setInterval(f,ms));
   const add=(tag,css,html='')=>{const e=document.createElement(tag);e.style.cssText=css;e.innerHTML=html;g.append(e);return e};
-  let score=0,left=30;tab=null;draw();playing=true;g.style.display='';$('modal').style.display='grid';S.cds[id]=Date.now()+mins*6e4;save();
-  const head=()=>$('gh').innerHTML=`<b>${name}</b><br>${help}<br><b>${left}s · score ${score}</b>`;
-  const point=n=>{score=Math.max(0,score+n);blip(n>0?500+score*15:180);head()};
+  let score=0,left=30,combo=0,best=0;tab=null;draw();playing=true;g.dataset.g=id;$('modal').classList.add('playing');g.style.display='';$('modal').style.display='grid';S.cds[id]=Date.now()+mins*6e4;save();
+  const head=()=>$('gh').innerHTML=`<b>${name}</b><br>${help}<br><b>${left}s · score ${score}${combo>1?' · combo '+combo+'! (+2 every 5)':''}</b>`;
+  const point=n=>{combo=n>0?combo+1:0;best=Math.max(best,combo);score=Math.max(0,score+n+(combo&&combo%5===0?2:0));blip(n>0?500+score*15:180);head()};
   head();every(()=>{left--;head();if(left<=0)endGame()},1000);
   if(id==='ripple'){every(()=>{const bad=Math.random()<.35,gold=!bad&&Math.random()<.12,list=bad?['🪨','🥾']:gold?['⭐']:['🌿','🌽','🍄'];
     const b=add('button',`left:${Math.random()*78}%;top:${Math.random()*78}%;width:46px;height:46px;padding:0`,list[Math.random()*list.length|0]);
@@ -78,11 +78,11 @@ function play(id){
     g.onpointerdown=e=>{const[a,b]=at(e);held=Math.hypot(a-x,b-y)<14};g.onpointerup=()=>held=false;
     g.onpointermove=e=>{if(held){[x,y]=at(e);move();if(y<9){point(1);held=false;x=50;y=90;move()}}};
     every(()=>naps.forEach(q=>{q.x=(q.x+q.v)%100;q.e.style.left=q.x+'%';if(Math.hypot(q.x-x,q.y-y)<9){point(-1);held=false;x=50;y=90;move()}}),30)}
-  endGame=()=>{if(!playing)return;playing=false;timers.forEach(clearInterval);g.onpointerdown=g.onpointermove=g.onpointerup=null;g.textContent='';$('modal').style.display='none';
-    const coins=score*pay*TIERS[S.tier].x,down=Math.min(5,score/6|0);S.p+=coins;S.down+=down;track('game',{game:id,score});if(id==='stir'&&score>=10)boost(5);
-    $('note').textContent=`${name}: ${coins} pebbles and ${down} golden down${id==='stir'&&score>=10?', plus a 5-minute boost':''}.`;draw();save()};
+  endGame=()=>{if(!playing)return;playing=false;$('modal').classList.remove('playing');timers.forEach(clearInterval);g.onpointerdown=g.onpointermove=g.onpointerup=null;g.textContent='';$('modal').style.display='none';
+    const coins=score*pay*TIERS[S.tier].x,down=Math.min(5,score/6|0);S.p+=coins;S.earn[S.tier]=(S.earn[S.tier]||0)+coins;S.weed+=Math.ceil(score/4);S.down+=down;track('game',{game:id,score});if(id==='stir'&&score>=10)boost(5);
+    $('note').textContent=`${name}: ${coins} pebbles and ${down} golden down${id==='stir'&&score>=10?', plus a 5-minute boost':''}.`;const stars=score>=30?3:score>=15?2:score>=5?1:0;if(stars===3)S.weed+=5;draw();save();ask(name,`<div style="font-size:44px">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>Score ${score}, best combo ${best}<br>${coins} 🪨 and ${down} ✨${stars===3?' plus 5 🌿':''}<br><br>${btn('wait','Done')}`)};
 }
 let outside=false;
 $('modal').addEventListener('pointerdown',e=>outside=e.target.id==='modal');
-$('modal').addEventListener('click',e=>{if(outside&&e.target.id==='modal'){endGame();close_()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){endGame();close_()}});
+$('modal').addEventListener('click',e=>{if(!playing&&outside&&e.target.id==='modal')close_()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!playing)close_()});
