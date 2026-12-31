@@ -4,7 +4,7 @@ document.addEventListener('click',e=>{
   const a=b.dataset.a,i=+b.dataset.i;
   if(a==='tab'){tab=tab===b.dataset.i?null:b.dataset.i;placing=null}
   else if(a==='place'){S.pick=null;close_();tab=null;const v='sd'.includes(b.dataset.i)?b.dataset.i:i;placing=placing===v?null:v;scrollTo(0,0);$('note').textContent=placing===null?'':'Tap a dashed spot. Side-by-side stations earn 25% more.'}
-  else if(a==='tile'){if(placing===null){const s=S.pos.indexOf(i);s<0?thing(i):info(s);return}if(placing==='m'){const a=S.silos.includes(from)?S.silos:S.deco;a[a.indexOf(from)]=i;if(S.style[from]){S.style[i]=S.style[from];delete S.style[from]}}else if(placing==='s')S.silos.push(i);else if(placing==='d'&&S.pick){if(S.stock[S.pick]){S.stock[S.pick]--;S.deco.push(i);S.style[i]=PREMIUM[S.pick][0]}S.pick=null}else if(placing==='d'){if(S.p>=300){S.p-=300;S.deco.push(i)}}else S.pos[placing]=i;placing=null;$('note').textContent='';setTimeout(waddle,50)}
+  else if(a==='tile'){if(placing===null){const s=S.pos.indexOf(i);s<0?thing(i):info(s);return}if(placing==='n'){putDecor(i)}else if(placing==='m'){const a=S.silos.includes(from)?S.silos:S.deco;a[a.indexOf(from)]=i;if(S.style[from]){S.style[i]=S.style[from];delete S.style[from]}if(S.fancy?.[from]){S.fancy[i]=1;delete S.fancy[from]}}else if(placing==='s')S.silos.push(i);else if(placing==='d'&&S.pick){if(S.stock[S.pick]){S.stock[S.pick]--;S.deco.push(i);S.style[i]=PREMIUM[S.pick][0]}S.pick=null}else if(placing==='d'){if(S.p>=300){S.p-=300;S.deco.push(i)}}else S.pos[placing]=i;placing=null;$('note').textContent='';setTimeout(waddle,50)}
   else if(a==='up'&&S.p>=cost(i)){S.p-=cost(i);S.lv[i]++}
   else if(a==='buy'&&S.p>=price(i)){S.p-=price(i);S.own[i]=true}
   else if(a==='focus'){S.focus=S.focus?0:Date.now()+15e5;setTimeout(waddle,50)}
@@ -13,7 +13,7 @@ document.addEventListener('click',e=>{
   else if(a==='del')S.tasks.splice(i,1);
   else if(a==='boost'&&S.dew>=10){S.dew-=10;boost(30)}
   else if(a==='hat'&&S.down>=5){S.down-=5;S.hat++}
-  else if(a==='duck'&&S.p>=COST[S.ducks]){S.p-=COST[S.ducks];S.ducks++}
+  else if(a==='duck'&&S.p>=duckPrice()){S.p-=duckPrice();S.ducks++}
   else if(a==='pick')S.silos.pop();
   else if(a==='silo'&&S.shell>=2){S.shell-=2;S.siloOwned++}
   else if(a==='grow'&&S.p>=GROW[S.rows-5]){S.p-=GROW[S.rows-5];S.rows++;close_()}
@@ -40,16 +40,16 @@ document.addEventListener('click',e=>{
   else if(a==='move'){close_();from=i;placing='m';$('note').textContent='Tap a dashed spot to move it.'}
   else if(a==='toss'){const k=S.silos.indexOf(i);if(k>=0)S.silos.splice(k,1);else{S.deco[S.deco.indexOf(i)]=null;const k=Object.keys(PREMIUM).find(k=>PREMIUM[k][0]===S.style[i]);if(k){S.stock[k]=(S.stock[k]||0)+1;delete S.style[i]}else S.p+=300}close_()}
   else if(a==='map'){ladder();return}
-  else if(a==='ascend'){const n=TIERS[S.tier+1];if(n&&S.p>=n.c&&levels()>=n.lv){S.p-=n.c;S.tier++;PROD.forEach(n=>{S.lv[n]=1;S.pos[n]=null;S.own[n]=n===0});close_();$('note').textContent=`Welcome to ${n.n}!`;track('tier')}}
-  else if(a==='migrate'){ask('Migrate for the season?',`You get ${gain()} Golden Feathers (+5% each, forever). Pebbles and station levels reset. Ducks, hats, buildings and your sanctuary stay.<br><br>${btn('fly','Migrate',`class="go"`)} ${btn('wait','Not yet')}`);return}
-  else if(a==='fly'&&S.tier>=4&&gain()>=3){S.feathers+=gain();S.p=0;S.lv=S.lv.map(()=>S.traits.start?25:1);if(!S.traits.auto)S.res={};close_();track('migrate')}
+  else if(a==='ascend'){const n=TIERS[S.tier+1];if(n&&S.p>=n.c&&levels()>=n.lv){S.p-=n.c;S.tier++;PROD.forEach(n=>{S.lv[n]=1;S.pos[n]=null;S.own[n]=n===0});S.ducks=3;close_();$('note').textContent=`Welcome to ${n.n}!`;track('tier')}}
+  else if(a==='migrate'){ask('Migrate for the season?',`You get ${gain()} Golden Feathers (+10% each, forever).<br><br><b>You give up:</b> pebbles, station levels, every station except the cauldron, extra ducks, duck levels, duckweed, dewdrops and common research.<br><br><b>You keep:</b> your sanctuary, golden down, shells, eggs, looks, hats, decorations, silos and trophies.<br><br>${btn('fly','Migrate',`class="go"`)} ${btn('wait','Not yet')}`);return}
+  else if(a==='fly'&&S.tier>=4&&gain()>=3){S.feathers+=gain();S.p=0;PROD.forEach(n=>{S.lv[n]=S.traits.start?25:1;S.pos[n]=null;S.own[n]=n===0});S.ducks=3;if(!S.traits.auto)S.res={};S.dl=[];S.weed=0;S.dew=0;close_();track('migrate')}
   else if(a==='research'){research();return}
   else if(a==='res'){const k=b.dataset.i,x=COMMON[k];if(R(k)<5&&S.p>=x[1]*6**R(k)){S.p-=x[1]*6**R(k);S.res[k]=R(k)+1}draw();save();research();return}
   else if(a==='epic'){const k=b.dataset.i,[,cur,c,max]=EPIC[k];if(E(k)<max&&S[cur]>=c){S[cur]-=c;S.epic[k]=E(k)+1}draw();save();research();return}
   else if(a==='trip'&&S.tier>=5&&!S.trip){S.trip={h:i,end:Date.now()+i*36e5};close_()}
   else if(a==='trait'){const k=b.dataset.i,c=TRAITS[k][1];if(!S.traits[k]&&S.plumes>=c){S.plumes-=c;S.traits[k]=true}draw();save();research();return}
   else if(a==='solstice'){ask('Grand Solstice Ascension?',`Trade ${S.feathers} feathers for ${S.feathers/10|0} Starlight Plumes. You return to Willow Pond, and pebbles, levels and feathers reset.<br><br>${btn('rise','Ascend','class="go"')} ${btn('wait','Not yet')}`);return}
-  else if(a==='rise'&&S.tier>=6&&S.feathers>=10){S.plumes+=S.feathers/10|0;S.feathers=0;S.tier=0;S.p=0;S.lv=S.lv.map(()=>S.traits.start?25:1);if(!S.traits.auto)S.res={};close_();track('solstice')}
+  else if(a==='rise'&&S.tier>=6&&S.feathers>=10){S.plumes+=S.feathers/10|0;S.feathers=0;S.tier=0;S.p=0;PROD.forEach(n=>{S.lv[n]=S.traits.start?25:1;S.pos[n]=null;S.own[n]=n===0});S.ducks=3;if(!S.traits.auto)S.res={};close_();track('solstice')}
   else if(a==='boat'){b.remove();const c=Math.max(500,ST.reduce((t,_,n)=>t+rate(n),0)*300);S.p+=c;$('note').textContent=`The trade boat paid ${fmt(c)} pebbles.`}
   else if(a==='kid'){b.remove();const r=Math.random(),coins=Math.round(Math.max(50,ST.reduce((t,_,n)=>t+rate(n),0)*60))*(S.tier>=8?2:1);let won;
     if(r<.6){S.p+=coins;won=coins+' pebbles'}else if(r<.85){S.dew+=2;won='2 dewdrops'}else if(r<.96){S.down++;won='1 golden down'}else{S.shell++;won='1 Star Shell'}
@@ -81,11 +81,11 @@ const fmt=n=>Math.floor(n).toLocaleString('en',n>=1e4?{notation:'compact',maximu
 const levels=()=>PROD.reduce((a,n)=>a+S.lv[n],0);
 function skin(){const t=TIERS[S.tier],m=$('map');for(const[k,v]of[['--grass',t.g],['--water',t.w]])v?m.style.setProperty(k,v):m.style.removeProperty(k);
   const icons=[...new Intl.Segmenter().segment(t.d)].map(x=>x.segment);document.querySelectorAll('.deco').forEach((e,i)=>e.textContent=icons[i]);
-  m.classList.toggle('gold',!!S.traits.gold);document.body.dataset.tier=S.tier;const w=$('world');w.style.setProperty('--ground',t.g||'#b5d995');
+  m.classList.toggle('gold',!!S.traits.gold);document.body.dataset.tier=S.tier;document.body.classList.toggle('hastip',!!S.tipOwned);document.body.classList.toggle('lite',S.fx==='lite');const w=$('world');w.style.setProperty('--ground',t.g||'#b5d995');
   $('ring').innerHTML=Array.from({length:14},(_,n)=>{const a=n/14*6.283+.2;return `<span style="left:${50+48*Math.cos(a)}%;top:${50+48*Math.sin(a)}%">${icons[n%icons.length]}</span>`}).join('');
   $('tierbtn').textContent=`🗺️ ${t.n} · ${fmt(t.x)}×`}
 function ladder(){const t=TIERS[S.tier],n=TIERS[S.tier+1],L=levels();
-  ask(`${t.n}, tier ${S.tier+1} of ${TIERS.length}`,`${t.perk}<br><br><i>Moving resets every station. You keep the cauldron, buy the rest again and pay higher prices.</i><br><br>`+(n?`<b>Next: ${n.n} (${fmt(n.x)}×)</b><br>${n.perk}<br>Station levels: ${L} of ${n.lv}<br>${btn('ascend','Move for '+fmt(n.c)+' 🪨',L>=n.lv?`class="go" data-need="p:${n.c}"`:'disabled')}`:'You’ve reached the top.')+(S.tier>=4?`<br><br>Golden Feathers: ${S.feathers} (+${5*S.feathers}%)<br>${btn('migrate','Migrate',gain()>=3?'':'disabled')}`:'')+`<br><br>${btn('research','Research and more')} ${btn('wait','Close')}`);top_()}
+  ask(`${t.n}, tier ${S.tier+1} of ${TIERS.length}`,`${t.perk}<br><br><i>Moving resets every station. You keep the cauldron and three ducks, then buy stations and invite ducks again at higher prices.</i><br><br>`+(n?`<b>Next: ${n.n} (${fmt(n.x)}×)</b><br>${n.perk}<br>Station levels: ${L} of ${n.lv}<br>${btn('ascend','Move for '+fmt(n.c)+' 🪨',L>=n.lv?`class="go" data-need="p:${n.c}"`:'disabled')}`:'You’ve reached the top.')+(S.tier>=4?`<br><br>Golden Feathers: ${S.feathers} (+${10*S.feathers}%)<br>${btn('migrate','Migrate',gain()>=3?'':'disabled')}`:'')+`<br><br>${btn('research','Research and more')} ${btn('wait','Close')}`);top_()}
 setInterval(()=>{if(S.tier<3||document.hidden||playing||document.querySelector('.boat')||Math.random()>.5)return;
   const k=document.createElement('button');k.className='kid boat';k.dataset.a='boat';k.setAttribute('aria-label','Trade boat');k.textContent='⛵';k.style.top='44%';k.onanimationend=()=>k.remove();$('map').append(k)},60000);
 S.res=S.res||{};S.epic=S.epic||{};S.traits=S.traits||{};S.plumes=S.plumes||0;S.relics=S.relics||0;
@@ -123,7 +123,7 @@ function nests(){return '<div style="display:grid;grid-template-columns:repeat(3
 // little extras: idle tricks, butterflies, drifting leaves, pond ripples and upgrade sparkles
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TRICKS=[['none','translateY(-14px)','none'],['none','rotate(-16deg)','rotate(16deg)','none'],['none','scale(1.15,.8)','scale(.9,1.12)','none'],['none','rotate(360deg)'],['none','translateY(5px) rotate(20deg)','none','translateY(5px) rotate(20deg)','none']];
-function drift(icon,cls,top){const e=document.createElement('span');e.className=cls;e.textContent=icon;e.style.top=top+'%';e.onanimationend=()=>e.remove();$('map').append(e)}
+function drift(icon,cls,top){if(S.fx==='lite')return;const e=document.createElement('span');e.className=cls;e.textContent=icon;e.style.top=top+'%';e.onanimationend=()=>e.remove();$('map').append(e)}
 if(!still){setInterval(()=>{if(document.hidden)return;const list=[...$('ducks').children].filter(e=>!e.classList.contains('walk')&&e.dataset.s!=='r'&&e.style.visibility!=='hidden');
     const d=list[Math.random()*list.length|0];if(d)d.animate(TRICKS[Math.random()*TRICKS.length|0].map(t=>({transform:t})),{duration:800})},1700);
   setInterval(()=>{if(document.hidden)return;const r=Math.random();if(r<.35)drift('🦋','flit',10+r*180);else if(r<.7)drift('🍃','flit leaf',r*80);else drift('◯','ring',35+Math.random()*20)},3500);
@@ -139,7 +139,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 if(!still)setInterval(()=>{if(document.hidden)return;const r=Math.random();if(r<.4){drift('🐟','fish',38+Math.random()*16)}else if(r<.6)drift('','cloud',5+Math.random()*60);else drift('🫧','bubble',45+Math.random()*15)},4200);
 if(!still){setInterval(()=>{if(document.hidden)return;const r=Math.random();if(r<.3)drift('🐸','hopper',86);else if(r<.55)drift('🐌','snail',91);else if(r<.8)drift('🪶','feather',0);else drift('🐝','flit',20+Math.random()*60)},6000);}
 let from=null;
-function thing(t){const silo=S.silos.includes(t);if(!silo&&!S.deco.includes(t))return;
+function thing(t){const silo=S.silos.includes(t);if(!silo&&!S.deco.includes(t))return;if(!silo)return decoMenu(t);
   ask(silo?'Duck silo':'Pond decoration',(silo?'Stores 30 minutes of away earnings.':'A little something pretty. Removing it returns 300 🪨.')+`<br><br>${btn('move','Move',`data-i="${t}"`)} ${btn('toss','Remove',`data-i="${t}"`)} ${btn('wait','Close')}`)}
 setInterval(()=>{if(document.hidden||playing||document.querySelector('.kid')||!PROD.some(n=>S.pos[n]!==null)||Math.random()>(S.tier>=8?.7:.35))return;
   const k=document.createElement('button');k.className='kid';k.dataset.a='kid';k.setAttribute('aria-label','Rubber duck');k.innerHTML=RUBBER;k.style.top=30+Math.random()*50+'%';k.onanimationend=e=>{if(e.target===k)k.remove()};$('map').append(k)},30000);

@@ -1,20 +1,20 @@
 // games.js: All mini-games.
 let endGame=()=>{};
 const GAMES={
-ripple:['Ripple Catch','Catch ingredients. Rocks and boots cost 2.',100,60],
-beat:['Waddle Rhythm','Tap as the duck touches the circle for 1, or dead on the lily pad for 3.',30,60],
-flick:['Feed the Ducks','Swipe up to toss bread. Longer swipes fly farther. The 💗 duck is worth 3.',100,60],
-stir:['Soup Stirring','Drag circles around the pot, about one a second.',80,30],
-match:['Lantern Match','Find the matching pairs.',150,30],
-odd:['Spot the Odd Duck','Tap the duck that looks different.',50,15],
-drop:['Raindrop Plinko','Tap to drop a pebble. The middle cup pays most.',10,15],
-stack:['Feather Stack','Tap to drop each cushion on the one below.',150,30],
-hop:['Lilypad Hop','Tap the dewdrop pad. Never the frog.',40,15],
-tie:['Herb Bundle Tie','Swipe the way the arrow points.',80,15],
-sketch:['Driftwood Sketch','Trace the dots in order, starting at yellow.',400,30],
-towel:['Sauna Towel Fold','Tap towels from widest to narrowest.',60,15],
-cloud:['Reflection Memory','Match the pairs of hats and snacks.',200,30],
-ferry:['Moonbeam Ferry','Drag the boat to the top without bumping a sleeping duck.',500,60]};
+ripple:['Ripple Catch','Catch ingredients. Rocks and boots cost 2.',100,30],
+beat:['Waddle Rhythm','Tap as the duck touches the circle for 1, or dead on the lily pad for 3.',30,30],
+flick:['Feed the Ducks','Swipe up to toss bread. Longer swipes fly farther. The 💗 duck is worth 3.',100,30],
+stir:['Soup Stirring','Drag circles around the pot, about one a second.',80,15],
+match:['Lantern Match','Find the matching pairs.',150,15],
+odd:['Spot the Odd Duck','Tap the duck that looks different.',50,8],
+drop:['Raindrop Plinko','Tap to drop a pebble. The middle cup pays most.',10,8],
+stack:['Feather Stack','Tap to drop each cushion on the one below.',150,15],
+hop:['Lilypad Hop','Tap the dewdrop pad. Never the frog.',40,8],
+tie:['Herb Bundle Tie','Swipe the way the arrow points.',80,8],
+sketch:['Driftwood Sketch','Trace the dots in order, starting at yellow.',400,15],
+towel:['Sauna Towel Fold','Tap towels from widest to narrowest.',60,8],
+cloud:['Reflection Memory','Match the pairs of hats and snacks.',200,15],
+ferry:['Moonbeam Ferry','Drag the boat to the top without bumping a sleeping duck.',500,30]};
 function ask(t,h){$('gh').innerHTML=`<b>${t}</b><br>${h}`;$('game').style.display='none';$('modal').style.display='grid'}
 let peek=null;
 const close_=()=>{peek=null;$('modal').style.display='none'};

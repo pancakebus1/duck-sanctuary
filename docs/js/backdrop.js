@@ -22,8 +22,9 @@ function backdrop(){const key=S.tier+S.bg;if(key===drawn)return;drawn=key;const[
   ${hill(560,far,90)}<g opacity=".65">${row(575,far,7,15)}</g>${hill(660,near,60)}${row(700,far,5,30)}${row(800,near,6,20)}<rect width="400" height="800" fill="#000" opacity=".04"/></svg>`}
 const cv=document.createElement('canvas');cv.id='weather';document.body.append(cv);
 const bits=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),z:.5+Math.random(),p:Math.random()*6.28}));
-function paint(t){requestAnimationFrame(paint);if(document.hidden)return;const c=cv.getContext('2d');if(!c)return;const W=innerWidth,H=innerHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}c.clearRect(0,0,W,H);const kind=theme()[6];
-  if(playing||S.sleep||(S.wx&&S.wx!=='Auto'))return;
+let painted=0;
+function paint(t){requestAnimationFrame(paint);if(document.hidden||t-painted<33)return;painted=t;const c=cv.getContext('2d');if(!c)return;const W=innerWidth,H=innerHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}c.clearRect(0,0,W,H);const kind=theme()[6];
+  if(playing||S.fx==='lite'||S.sleep||(S.wx&&S.wx!=='Auto'))return;
   bits.forEach(b=>{const s=t/1000*b.z,up=kind==='bubble'||kind==='firefly',still_=kind==='star',speed={rain:.7,snow:.05,leaf:.07,petal:.055,seed:.035,bubble:.04,firefly:.012,star:0}[kind];
     let y=(b.y+s*speed)%1;if(up)y=1-y;if(still_)y=b.y*.7;const x=((b.x+(kind==='rain'||still_?0:Math.sin(s+b.p)*.03))%1)*W,Y=y*H,r=3.5*b.z;c.save();c.translate(x,Y);
     if(kind==='rain'){c.strokeStyle='#cfe6ff99';c.lineWidth=1.5;c.beginPath();c.moveTo(0,0);c.lineTo(-3,13*b.z);c.stroke()}

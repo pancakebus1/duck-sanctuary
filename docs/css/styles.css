@@ -157,3 +157,7 @@ nav{background:repeating-linear-gradient(90deg,#c8925e 0 70px,#a9774f 70px 73px)
 #goal button,#tut button{background:#fff;color:#4a2f1e}
 #goal .gx{position:absolute;right:-6px;top:-10px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#ff8f86}
 nav{gap:3px}nav button{width:48px;height:52px;font-size:20px}nav button small{font-size:9px}
+[data-a=up]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body,button,input{touch-action:manipulation}
+[data-a=e-tip]{display:none}body.hastip [data-a=e-tip]{display:block}.corner.news{right:60px}.corner.fresh{background:#ff8f86}.fancy{filter:drop-shadow(0 0 7px gold) drop-shadow(0 0 2px #fff)}
+body.lite #map *{animation:none!important}body.lite #weather,body.lite #sky,body.lite #fx{display:none!important}

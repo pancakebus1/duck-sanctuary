@@ -19,7 +19,7 @@ const Online={
 function premiumPets(){const box=$('ducks');box.querySelectorAll('.pet').forEach(e=>{if(!S.pets.includes(e.dataset.k))e.remove()});
   if(box.children.length)S.pets.forEach(k=>{if(box.querySelector(`[data-k="${k}"]`))return;const e=document.createElement('div');e.className='duck baby legacy pet';e.dataset.k=k;e.style.left='40%';e.style.top='50%';e.innerHTML=`<span>${duck(1,'')}</span><small>${PREMIUM[k][0]}</small>`;e.firstChild.firstChild.style.filter=PREMIUM[k][1];box.append(e)})}
 const shop=()=>ask(`Premium store: ${S.eggs} 🥚`,'Golden Eggs will be sold for real money. Purchases aren’t switched on yet, so nothing here can charge you.'+Object.entries(PREMIUM).map(([k,v])=>{const pet=k==='galaxy'||k==='ruby',own=pet&&S.pets.includes(k);
-  return row(`${pet?'🦆 '+v[0]:v[0]+' '+v[1]}${S.stock[k]?` (${S.stock[k]} to place)`:''}`,(own?'Owned':btn('x-buy',v[2]+' 🥚',`data-i="${k}" ${S.eggs<v[2]?'disabled':''}`))+(S.stock[k]?' '+btn('x-put','Place',`data-i="${k}"`):''))}).join('')+btn('wait','Close'));
+  return row(`${pet?'🦆 '+v[0]:v[0]+' '+v[1]}${S.stock[k]?` (${S.stock[k]} to place)`:''}`,(own?'Owned':btn('x-buy',v[2]+' 🥚',`data-i="${k}" ${S.eggs<v[2]?'disabled':''}`))+(S.stock[k]?' '+btn('x-put','Place',`data-i="${k}"`):''))}).join('')+row('💡 Best-upgrade helper',S.tipOwned?'Owned':btn('x-tip','50 🥚',S.eggs<50?'disabled':''))+btn('wait','Close'));
 const hub=async()=>{if(auth&&CFG.url)return cloudHub().catch(x=>{$('note').textContent=x.message;close_()});const[ponds,board]=[await Online.ponds(),await Online.board()];
   ask('Neighborhood preview','Sample ponds and players until the server is set up.'+ponds.map(q=>row(`<b>${q.name}</b><br>${[...q.items].map(i=>btn('x-poke',i)).join('')}`,btn('x-like','💗 Like',`data-i="${q.id}"`))).join('')
   +'<p><b>Leaderboard</b> (total station levels)</p>'+board.map((r,n)=>row(`${n+1}. ${r[0]}`,r[1])).join('')+`<p><b>Practice duck race</b></p>${['Mallard','Pekin','Mandarin'].map((n,i)=>btn('x-race','Back '+n,`data-i="${i}"`)).join(' ')}<br><br>${btn('wait','Close')}`)};
@@ -30,7 +30,7 @@ function race(pick){if(S.raced===day())return void($('note').textContent='One pr
   [...document.querySelectorAll('.racer')].forEach((e,i)=>e.animate([{marginLeft:'0'},{marginLeft:'82%'}],{duration:times[i]*1000,fill:'forwards',easing:'ease-in-out'}));
   setTimeout(()=>{const won=w===pick;if(won){S.p+=500*TIERS[S.tier].x;save()}if($('win'))$('win').textContent=`${SP[w][0]} wins! ${won?'You earned pebbles.':'Better luck tomorrow.'}`},5000)}
 const panel_=()=>ask('Developer mode',`Everything is unlocked. Your real pond comes back in ${Math.ceil((admin.end-Date.now())/6e4)} min.<br><br><b>Jump to a sanctuary</b><br>${TIERS.map((t,i)=>btn('x-tier',i+1+'. '+t.n,`data-i="${i}"`)).join(' ')}<br><br>${btn('x-end','End now')} ${btn('wait','Close')}`);
-function unlockAll(){Object.assign(S,{p:1e18,dew:99999,down:99999,shell:99999,eggs:99999,feathers:500,plumes:99,weed:99999,ducks:12,rows:8,cds:{},own:S.own.map(()=>true),looks:LOOKS.map(l=>l[1]),styles:Object.keys(STYLE),hats:HATS.map((_,i)=>i),spx:DUCKSHOP.map((_,i)=>first+i),pets:['galaxy','ruby'],stock:{fountain:5,carousel:5,rainbow:5},siloOwned:20});save();draw()}
+function unlockAll(){Object.assign(S,{p:1e18,dew:99999,down:99999,shell:99999,eggs:99999,feathers:500,plumes:99,weed:99999,ducks:12,rows:8,cds:{},own:S.own.map(()=>true),looks:LOOKS.map(l=>l[1]),styles:Object.keys(STYLE),hats:HATS.map((_,i)=>i),spx:DUCKSHOP.map((_,i)=>first+i),pets:['galaxy','ruby'],stock:{fountain:5,carousel:5,rainbow:5},siloOwned:20,tipOwned:true});save();draw()}
 const result=(ok,t)=>ask(ok?'✅ Code worked':'❌ Code didn’t work',t+'<br><br>'+btn('wait','OK'));
 async function redeem(raw){const c=raw.trim().toUpperCase();if(!c)return result(false,'Type a code first.');
   let h='';try{h=await hash(c)}catch(e){}
@@ -44,6 +44,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a^="x-"]')
   else if(a==='like')Online.like(k).then(ok=>{b.textContent=ok?'💗 +1 dew':'Liked today';save()});
   else if(a==='poke'){b.animate([{transform:'none'},{transform:'translateY(-12px) rotate(20deg)'},{transform:'none'}],500);blip(900)}
   else if(a==='buy'){const c=PREMIUM[k][2];if(S.eggs>=c){S.eggs-=c;if(k==='galaxy'||k==='ruby')S.pets.push(k);else S.stock[k]=(S.stock[k]||0)+1;save();shop()}}
+  else if(a==='tip'&&!S.tipOwned&&S.eggs>=50){S.eggs-=50;S.tipOwned=true;save();draw();shop()}
   else if(a==='put'){S.pick=k;close_();tab=null;placing='d';$('note').textContent='Tap a dashed spot.'}
   else if(a==='set'&&admin){for(const w in WALLET)S[w]=Math.max(0,+$('w-'+w).value||0);save();panel_()}
   else if(a==='tier'&&admin){S.tier=+k;save();draw();panel_()}

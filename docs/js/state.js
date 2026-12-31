@@ -15,8 +15,9 @@ function clean(v){if(typeof v==='string')return v.replace(/[<>"`]/g,'');if(Array
 function load(d){d=clean(d);for(const[k,max]of[['ducks',12],['rows',8],['tier',8]])if(k in d)d[k]=Math.min(max,Math.max(0,+d[k]||0));Object.assign(S,d)}
 const save=()=>{if(window.wiped)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('note').textContent='This browser isn’t saving progress.'}};
 const near=i=>S.pos.some((p,j)=>isProd(j)&&j!==i&&p!==null&&Math.abs(p%5-S.pos[i]%5)+Math.abs((p/5|0)-(S.pos[i]/5|0))===1);
-const rate=i=>S.pos[i]===null?0:duckBonus(i)*ST[i].r*S.lv[i]*2**(S.lv[i]/25|0)*(near(i)?1.25:1)*TIERS[S.tier].x*(1+.05*S.feathers*(1+.1*E('hearth')))*(1+.15*R('spoon'))*(1+.1*R('paddle'))*(1+.05*(S.relics||0))*(S.traits.legacy?1.1:1)*(S.tier>=1&&i===3?2:1)*(S.tier>=2&&S.pos[4]!==null?1.2:1)*(S.tier>=5&&i===2?3:1)*(S.tier>=7?1.5:1);
+const rate=i=>S.pos[i]===null?0:duckBonus(i)*ST[i].r*S.lv[i]*2**(S.lv[i]/25|0)*(near(i)?1.25:1)*TIERS[S.tier].x*(1+.1*S.feathers*(1+.1*E('hearth')))*(1+.15*R('spoon'))*(1+.1*R('paddle'))*(1+.05*(S.relics||0))*(S.traits.legacy?1.1:1)*(S.tier>=1&&i===3?2:1)*(S.tier>=2&&S.pos[4]!==null?1.2:1)*(S.tier>=5&&i===2?3:1)*(S.tier>=7?1.5:1);
 const scale=()=>TIERS[S.tier].x*1.5**S.tier,price=i=>Math.floor(ST[i].c*scale());
+const duckPrice=()=>Math.floor((COST[S.ducks]||0)*scale());
 const cost=i=>Math.floor(50*1.18**(S.lv[i]-1)*(i+1)*scale());
 const duckBonus=i=>{const d=els.findIndex(e=>e&&e.dataset.s==='w'+i);return d<0?1:1+.05*(S.dl[d]||0)};
 const day=()=>new Date().toDateString();
