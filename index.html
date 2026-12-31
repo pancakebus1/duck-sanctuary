@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Progression Starter</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <header>
+    <span class="badge" id="tier-badge">Tier 1 · Rookie</span>
+    <span class="badge currency" id="currency-badge">🪙 50</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:baseline;">
+        <h2 style="margin:0;">Current Progress</h2>
+        <strong id="score-display" style="font-size:1.4rem; color:#38bdf8;">0 pts</strong>
+      </div>
+      <div id="goal-text" class="muted" style="margin-top:6px;">Reach 100 pts to unlock Tier 2</div>
+      <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+      <div style="margin-top:16px;">
+        <button class="primary" id="play-btn">Play Round</button>
+      </div>
+    </section>
+
+    <section class="card" id="social-card" style="display:none;">
+      <h3 style="margin-top:0;">Global Leaderboard</h3>
+      <div id="leaderboard-list"></div>
+      <h3 style="margin-top:20px;">Flocks (Group Tasks)</h3>
+      <div id="flocks-list"></div>
+    </section>
+  </main>
+
+  <!-- Compact Daily Tasks Side Tab -->
+  <button id="daily-tab-btn" style="display:none;">
+    DAILY TASKS
+    <span id="daily-badge" style="display:none;">0</span>
+  </button>
+
+  <aside id="daily-drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">Daily Tasks</h3>
+      <button class="secondary" id="close-daily-btn" style="padding:6px 10px;">✕</button>
+    </div>
+    <div id="utc-timer" class="muted">Resets in --:--:-- UTC</div>
+    <div id="daily-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+    <button class="secondary" id="bonus-chest-btn" disabled>Claim Daily Bonus Chest (+50 🪙)</button>
+    <button class="ad-btn" id="ad-double-btn">Watch Ad · +25 🪙 (Ad Stub)</button>
+  </aside>
+
+  <!-- Contextual Progression Pop-Up -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal">
+      <h2 id="modal-title">Welcome!</h2>
+      <p id="modal-body" class="muted" style="font-size:1rem; line-height:1.5;"></p>
+      <button class="primary" id="modal-cta">Let's Go</button>
+    </div>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

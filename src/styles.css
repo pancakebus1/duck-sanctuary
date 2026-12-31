@@ -1,0 +1,52 @@
+* { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+
+header { width: 100%; max-width: 720px; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+.badge { background: #1e293b; border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; }
+.currency { color: #fbbf24; }
+
+main { width: 100%; max-width: 720px; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; }
+
+.progress-wrap { background: #0f172a; border-radius: 999px; height: 14px; overflow: hidden; margin-top: 8px; }
+.progress-bar { background: linear-gradient(90deg, #38bdf8, #818cf8); height: 100%; width: 0%; transition: width 0.25s ease; }
+
+button { cursor: pointer; border: none; border-radius: 10px; padding: 12px 18px; font-weight: 700; font-size: 1rem; transition: transform 0.08s ease; }
+button:active { transform: scale(0.97); }
+button.primary { background: #38bdf8; color: #0f172a; width: 100%; font-size: 1.15rem; }
+button.secondary { background: #334155; color: #f8fafc; }
+button.ad-btn { background: #f59e0b; color: #0f172a; font-size: 0.85rem; padding: 8px 12px; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Compact Daily Tasks Side Tab */
+#daily-tab-btn {
+  position: fixed; right: 0; top: 50%; transform: translateY(-50%);
+  background: #818cf8; color: #0f172a; border-radius: 12px 0 0 12px;
+  padding: 14px 10px; writing-mode: vertical-rl; text-orientation: mixed;
+  font-weight: 800; box-shadow: -4px 0 16px rgba(0,0,0,0.4); z-index: 20;
+}
+#daily-badge {
+  position: absolute; top: -6px; left: -6px; background: #ef4444; color: white;
+  width: 20px; height: 20px; border-radius: 50%; font-size: 0.75rem;
+  display: flex; align-items: center; justify-content: center; writing-mode: horizontal-tb;
+}
+#daily-drawer {
+  position: fixed; right: -340px; top: 0; width: 320px; height: 100vh;
+  background: #1e293b; border-left: 1px solid #334155; padding: 20px;
+  transition: right 0.25s ease; z-index: 30; display: flex; flex-direction: column; gap: 12px; overflow-y: auto;
+}
+#daily-drawer.open { right: 0; }
+.task-item { background: #0f172a; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+
+/* Modal Pop-Ups */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.8);
+  display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal { background: #1e293b; border: 1px solid #38bdf8; border-radius: 18px; max-width: 400px; width: 100%; padding: 24px; text-align: center; }
+.modal h2 { margin-top: 0; color: #38bdf8; }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #334155; }
+.muted { color: #94a3b8; font-size: 0.85rem; }
