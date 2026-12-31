@@ -30,7 +30,7 @@ function draw(){
   put('panel',h);
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=S.tasks[e.dataset.t].name);
   $('sheet').style.display=tab?'flex':'none';
-  $('nav').innerHTML=[['Kitchen','🔨','Build'],['Play','🎮','Games'],['Quests','📝','Quests'],['Shop','🛍️','Shop'],['Journal','📖','Journal'],['Trophy','🏆','Trophies']].map(([t,icon,label])=>btn('tab',`${icon}<small>${label}</small>`,`data-i="${t}" class="${t===tab?'on':''}"`)).join('');
+  $('nav').innerHTML=[['Kitchen','🔨','Build'],['Play','🎮','Games'],['Quests','📝','Quests'],['Shop','🛍️','Shop'],['Journal','📖','Journal'],['Trophy','🏆','Trophies']].map(([t,icon,label])=>btn('tab',`${icon}<small>${label}</small>`,`data-i="${t}" class="${t===tab?'on':''}"`)).join('')+(S.goalHidden&&GOALS[S.goal||0]?btn('g-open','🎯<small>Goal</small>','aria-label="Show goal"'):'');
   top_();
 }
 const boost=m=>S.boost=Math.max(S.boost,Date.now())+m*6e4;

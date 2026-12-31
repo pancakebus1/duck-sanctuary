@@ -152,3 +152,8 @@ nav{background:repeating-linear-gradient(90deg,#c8925e 0 70px,#a9774f 70px 73px)
 #game button{font-size:38px;min-width:64px;min-height:64px}#game button.cell{font-size:40px;min-height:74px}
 .duck.bounce.bounce.bounce svg{animation:bouncy .55s ease-out infinite alternate}@keyframes bouncy{from{transform:translateY(8%) scale(1.12,.86)}to{transform:translateY(-45%) scale(.94,1.08)}}
 .duck.slide.slide.slide svg{animation:slide 1.5s ease-in infinite}
+#goal,#tut{--ink:#5b4034;--card:#fff;background:#fff;color:#4a2f1e!important;border:3.5px solid #5b4034;border-radius:28px 22px 30px 20px;box-shadow:0 5px 0 #5b4034,inset 0 -5px 0 #f3e6d3}
+#goal{position:relative;padding:8px 40px 8px 14px}#goal button.go,#tut button.go{background:#ffc95c;color:#4a2f1e}
+#goal button,#tut button{background:#fff;color:#4a2f1e}
+#goal .gx{position:absolute;right:-6px;top:-10px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#ff8f86}
+nav{gap:3px}nav button{width:48px;height:52px;font-size:20px}nav button small{font-size:9px}
