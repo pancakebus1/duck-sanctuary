@@ -161,3 +161,4 @@ nav{gap:3px}nav button{width:48px;height:52px;font-size:20px}nav button small{fo
 body,button,input{touch-action:manipulation}
 [data-a=e-tip]{display:none}body.hastip [data-a=e-tip]{display:block}.corner.news{right:60px}.corner.fresh{background:#ff8f86}.fancy{filter:drop-shadow(0 0 7px gold) drop-shadow(0 0 2px #fff)}
 body.lite #map *{animation:none!important}body.lite #weather,body.lite #sky,body.lite #fx{display:none!important}
+#tiles button{font-size:calc(45cqw / var(--cols,5))}

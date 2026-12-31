@@ -1,20 +1,25 @@
 // state.js: Saved game, earning formulas and sounds.
-const KEY='duck-v1',WATER=[7,11,12,13,17],$=id=>document.getElementById(id);
+const KEY='duck-v1',WATER=[11,19,20,21,29],$=id=>document.getElementById(id);
 let S={p:0,dew:0,down:0,tasks:[],done:0,hat:0,boost:0,last:Date.now(),focus:0,streak:0,sd:0,shield:2,shell:3,cd:0,rows:5,silos:[],siloOwned:2,cds:{},deco:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 S.lv=Array.from({length:12},(_,n)=>n).map(i=>S.lv?.[i]||1);S.pos=Array.from({length:12},(_,n)=>n).map(i=>S.pos?.[i]??null);S.own=S.own||[true,true,false,false];
 S.own=Array.from({length:12},(_,n)=>!isProd(n)||!!S.own[n]);S.weed=S.weed??10;S.dl=S.dl||[];S.earn=S.earn||[];S.claimed=S.claimed||{};
+// positions are row*9+column; older 5-wide saves are converted once
+const w9=t=>t==null?t:(t/5|0)*9+t%5;
+function wide(d){if(d.wide)return d;if(d.pos)d.pos=d.pos.map(w9);for(const k of['silos','deco'])if(d[k])d[k]=d[k].map(w9);
+  for(const k of['style','fancy'])if(d[k])d[k]=Object.fromEntries(Object.entries(d[k]).map(([t,v])=>[w9(+t),v]));d.cols=5;d.wide=1;return d}
+wide(S);
 // give every pond a coop once, in the first free corner or spot
-if(!S.coopSet){S.coopSet=1;const free=[20,24,0,4,...Array(25).keys()].find(t=>!WATER.includes(t)&&!S.pos.includes(t)&&!(S.silos||[]).includes(t)&&!(S.deco||[]).includes(t));S.pos[6]=free??null}S.ducks=S.ducks||3;
+if(!S.coopSet){S.coopSet=1;const free=[36,40,0,4,...Array.from({length:25},(_,t)=>w9(t))].find(t=>!WATER.includes(t)&&!S.pos.includes(t)&&!(S.silos||[]).includes(t)&&!(S.deco||[]).includes(t));S.pos[6]=free??null}S.ducks=S.ducks||3;
 let tab=null,placing=null,key='',ac,amb,playing=false;
-const GROW=[3000,15000,50000];
+const growCost=()=>Math.floor(3000*3**(S.rows+S.cols-10)),canGrow=()=>S.rows<9||S.cols<9;
 const SILO=svg(`<path d="M25 40h50v48H25z" fill="#e9c27a" ${O}/><path d="M25 57h50M25 73h50" ${O}/><circle cx="50" cy="32" r="24" fill="#ffe07a" ${O}/><circle cx="41" cy="28" r="4"/><circle cx="59" cy="28" r="4"/><ellipse cx="50" cy="39" rx="11" ry="6" fill="#ff9f43" ${O}/>`);
 // strip markup from saves that come from a code or the server
 function clean(v){if(typeof v==='string')return v.replace(/[<>"`]/g,'');if(Array.isArray(v))return v.map(clean);
   if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).filter(([k])=>k!=='__proto__').map(([k,x])=>[clean(k),clean(x)]));return v}
-function load(d){d=clean(d);for(const[k,max]of[['ducks',12],['rows',8],['tier',8]])if(k in d)d[k]=Math.min(max,Math.max(0,+d[k]||0));Object.assign(S,d)}
+function load(d){d=wide(clean(d));for(const[k,max]of[['ducks',12],['rows',9],['cols',9],['tier',8]])if(k in d)d[k]=Math.min(max,Math.max(0,+d[k]||0));Object.assign(S,d)}
 const save=()=>{if(window.wiped)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('note').textContent='This browser isn’t saving progress.'}};
-const near=i=>S.pos.some((p,j)=>isProd(j)&&j!==i&&p!==null&&Math.abs(p%5-S.pos[i]%5)+Math.abs((p/5|0)-(S.pos[i]/5|0))===1);
+const near=i=>S.pos.some((p,j)=>isProd(j)&&j!==i&&p!==null&&Math.abs(p%9-S.pos[i]%9)+Math.abs((p/9|0)-(S.pos[i]/9|0))===1);
 const rate=i=>S.pos[i]===null?0:duckBonus(i)*ST[i].r*S.lv[i]*2**(S.lv[i]/25|0)*(near(i)?1.25:1)*TIERS[S.tier].x*(1+.1*S.feathers*(1+.1*E('hearth')))*(1+.15*R('spoon'))*(1+.1*R('paddle'))*(1+.05*(S.relics||0))*(S.traits.legacy?1.1:1)*(S.tier>=1&&i===3?2:1)*(S.tier>=2&&S.pos[4]!==null?1.2:1)*(S.tier>=5&&i===2?3:1)*(S.tier>=7?1.5:1);
 const scale=()=>TIERS[S.tier].x*1.5**S.tier,price=i=>Math.floor(ST[i].c*scale());
 const duckPrice=()=>Math.floor((COST[S.ducks]||0)*scale());

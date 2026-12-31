@@ -17,20 +17,20 @@ const DETAIL=[
 const clump=(x,y)=>`<path d="M${x} ${y}q2-12 6-1q3-16 7 0q4-10 6 1" fill="#7fbf65" ${line}/>`;
 ST.forEach((t,i)=>t.art=t.art.replace('</g></svg>',(DETAIL[i]||'')+clump(4,93)+clump(78,94)+'</g></svg>'));
 let scene='';
-function scenery(){const key=S.rows;if(scene===key&&$('scene'))return;scene=key;
+function scenery(){const key=S.rows+','+S.cols,Wd=100*S.cols;if(scene===key&&$('scene'))return;scene=key;
   let seed=7;const r=(a,b)=>a+(seed=(seed*16807)%2147483647)/2147483647*(b-a),H=100*S.rows,dry=(x,y)=>((x-250)/165)**2+((y-250)/165)**2>1;
-  const many=(n,f)=>{let out='';for(let i=0;i<n;i++){const x=r(12,478),y=r(16,H-12);if(dry(x,y))out+=f(x,y)}return out};
+  const many=(n,f)=>{let out='';for(let i=0;i<n;i++){const x=r(12,Wd-22),y=r(16,H-12);if(dry(x,y))out+=f(x,y)}return out};
   const pond='M250 112C320 105 392 150 386 225C398 300 360 390 268 386C195 398 112 355 115 270C100 190 165 118 250 112Z';
   const flower=(x,y)=>{const c=['#ff9fbd','#fff','#ffd34d','#c3a6f2'][r(0,4)|0];return `<g fill="${c}" ${line} stroke-width="1.5">`+[[0,-5],[5,0],[0,5],[-5,0]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="4"/>`).join('')+`<circle cx="${x}" cy="${y}" r="3" fill="#f2a93b"/></g>`};
   const pad=(x,y,n)=>`<path d="M${x} ${y}l20-7a22 13 0 1 0 1 12z" fill="#6fae5c" ${line}/>`+(n?flower(x-9,y-4):'');
   const reed=(x,y)=>`<path d="M${x} ${y}q-3-28 2-48m9 48q2-22-2-34m-15 34q-2-16-8-26" fill="none" stroke="#4f8a4c" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="${x+2}" cy="${y-50}" rx="4.5" ry="12" fill="#8a5a35" ${line}/>`;
   let stones='';for(let a=0;a<6.28;a+=.27)stones+=`<ellipse cx="${250+Math.cos(a)*143+r(-5,5)}" cy="${250+Math.sin(a)*143+r(-5,5)}" rx="${r(11,19)}" ry="${r(8,13)}" fill="${r(0,1)<.5?'#d8cdb4':'#bfb29a'}" ${line}/>`;
-  let fence='';for(let x=8;x<490;x+=34)fence+=`<path d="M${x} 34V10l7-8 7 8v24z" fill="#e0b075" ${line}/>`;
+  let fence='';for(let x=8;x<Wd-10;x+=34)fence+=`<path d="M${x} 34V10l7-8 7 8v24z" fill="#e0b075" ${line}/>`;
   const old=$('scene');if(old)old.remove();
-  $('map').insertAdjacentHTML('afterbegin',`<svg id="scene" viewBox="0 0 500 ${H}" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;border-radius:14px">
+  $('map').insertAdjacentHTML('afterbegin',`<svg id="scene" viewBox="0 0 ${Wd} ${H}" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;border-radius:14px">
   ${many(26,(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="${r(20,44)}" ry="${r(10,22)}" fill="${r(0,1)<.5?'#ffffff22':'#2f5d3018'}"/>`)}
   <path d="M14 ${H-8}Q90 ${H-70} 130 360" fill="none" stroke="#e8d3a0" stroke-width="30" stroke-linecap="round" stroke-dasharray="2 38"/>
-  <path d="M0 18H500M0 28H500" stroke="#a9774f" stroke-width="5"/>${fence}
+  <path d="M0 18H${Wd}M0 28H${Wd}" stroke="#a9774f" stroke-width="5"/>${fence}
   ${many(90,(x,y)=>`<path d="M${x} ${y}q1-9 4 0q3-12 6 0q3-8 5 0" fill="none" stroke="#4f8a4c" stroke-width="2" stroke-linecap="round"/>`)}${many(30,flower)}
   <g filter="url(#rough)">${stones}<path d="${pond}" style="fill:var(--water)" ${line} stroke-width="4"/><path d="${pond}" fill="#0b5a7a22" transform="translate(45 48) scale(.82)"/></g>
   <path d="M160 190q20-14 40 0m90 140q22-12 44 0M185 320q14-9 30 0M300 165q14-9 30 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>

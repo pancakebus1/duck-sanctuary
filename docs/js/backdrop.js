@@ -19,7 +19,7 @@ function backdrop(){const key=S.tier+S.bg;if(key===drawn)return;drawn=key;const[
   <rect width="400" height="800" fill="url(#bsky)"/><circle cx="325" cy="82" r="75" fill="url(#glow)"/><circle cx="325" cy="82" r="26" fill="${orb}"/>
   <g fill="#fff" opacity=".55"><ellipse cx="75" cy="96" rx="46" ry="13"/><ellipse cx="98" cy="86" rx="26" ry="15"/><ellipse cx="225" cy="140" rx="54" ry="11"/></g>
   ${kind==='pine'?`<path d="M-20 560L70 330l60 120 80-200 90 210 50-100 90 200z" fill="${far}" opacity=".7"/><path d="M188 305l22-55 25 58-16-9-10 14-9-12z" fill="#fff" opacity=".85"/>`:''}
-  ${hill(560,far,90)}<g opacity=".65">${row(575,far,7,15)}</g>${hill(660,near,60)}${row(700,far,5,30)}${row(800,near,6,20)}<rect width="400" height="800" fill="#000" opacity=".04"/></svg>`}
+  ${hill(560,far,90)}<g opacity=".65">${row(575,far,7,15)}</g>${hill(660,near,60)}${row(700,far,5,30)}${row(800,near,6,20)}<rect width="400" height="800" fill="#000" opacity=".04"/>${MOTIF[S.bg]||''}</svg>`}
 const cv=document.createElement('canvas');cv.id='weather';document.body.append(cv);
 const bits=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),z:.5+Math.random(),p:Math.random()*6.28}));
 let painted=0;

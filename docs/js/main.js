@@ -16,7 +16,7 @@ document.addEventListener('click',e=>{
   else if(a==='duck'&&S.p>=duckPrice()){S.p-=duckPrice();S.ducks++}
   else if(a==='pick')S.silos.pop();
   else if(a==='silo'&&S.shell>=2){S.shell-=2;S.siloOwned++}
-  else if(a==='grow'&&S.p>=GROW[S.rows-5]){S.p-=GROW[S.rows-5];S.rows++;close_()}
+  else if(a==='grow'&&canGrow()&&S.p>=growCost()){S.p-=growCost();S.cols<=S.rows&&S.cols<9?S.cols++:S.rows++;close_()}
   else if(a==='sound')sound();
   else if(a==='wx'){const W=['Auto','Day','Dusk','Rain','Snow'];S.wx=W[(W.indexOf(S.wx||'Auto')+1)%5];sky()}
   else if(a==='frog'){S.frog=day();S.dew+=5;$('note').textContent='Postcard from a sleepy frog: “Your pond is the best nap spot.” +5 dew'}
@@ -56,7 +56,7 @@ document.addEventListener('click',e=>{
     $('note').textContent='The rubber duck squeaked out '+won+'!'}
   else if(a==='backup'){ask('Save backup',`Copy this code to keep your pond. To restore, paste a code over it and tap Restore.<br><textarea id="code" rows="5" style="width:100%" aria-label="Save code"></textarea><br>${btn('restore','Restore')} ${btn('wait','Close')}`);$('code').value=JSON.stringify(S);$('code').select();return}
   else if(a==='restore'){try{const d=JSON.parse($('code').value);if(typeof d.p!=='number'||!Array.isArray(d.pos))throw 0;load(d);close_();$('note').textContent='Pond restored.'}catch(x){$('note').textContent='That code didn’t work. Paste the whole code and try again.';close_()}}
-  else if(a==='sign'){ask('Make the pond bigger?',`${btn('grow','Expand for '+GROW[S.rows-5]+' 🪨',`class="go" data-need="p:${GROW[S.rows-5]}"`)} ${btn('wait','Not now')}`);top_();return}
+  else if(a==='sign'){ask('Make the pond bigger?',`${btn('grow','Expand for '+growCost()+' 🪨',`class="go" data-need="p:${growCost()}"`)} ${btn('wait','Not now')}`);top_();return}
   else if(a==='shell'&&S.p>=1000){S.p-=1000;S.shell++}
   blip();draw();save();if(['up','buy','duck','grow','do','tile'].includes(a))track(a);if(peek!==null)info(peek);
 });
@@ -108,7 +108,7 @@ const WINS={water:'Drank water',stretch:'Stretched',out:'Stepped outside'};
 const GUESTS=[['🐸','Sleepy Frog','Your pond is the finest nap spot.'],['🐢','Tea Turtle','Steep slowly. I certainly do.'],['🐦','Heron Merchant','Traded a pebble for a story today.']];
 async function photo(f){const m=$('map'),q=m.getBoundingClientRect(),c=document.createElement('canvas'),W=800,k=W/q.width;c.width=W;c.height=q.height*k;
   const x=c.getContext('2d'),css=getComputedStyle(m),H=S.rows;x.fillStyle=css.getPropertyValue('--grass');x.fillRect(0,0,W,c.height);
-  x.fillStyle=css.getPropertyValue('--water');x.beginPath();x.ellipse(W/2,c.height*2.5/H,W*.27,c.height*1.35/H,0,0,7);x.fill();
+  x.fillStyle=css.getPropertyValue('--water');x.beginPath();x.ellipse(W*2.5/S.cols,c.height*2.5/H,W*1.35/S.cols,c.height*1.35/H,0,0,7);x.fill();
   const items=[...$('tiles').children,...$('ducks').children].filter(e=>e.style.display!=='none').sort((a,b)=>a.style.zIndex-b.style.zIndex);
   for(const e of items){const r=e.getBoundingClientRect(),v=e.querySelector('svg'),X=(r.left-q.left)*k,Y=(r.top-q.top)*k,w=r.width*k;
     if(!v){x.font=w*.5+'px serif';x.fillText(e.textContent,X+w*.2,Y+w*.65);continue}
@@ -128,7 +128,7 @@ if(!still){setInterval(()=>{if(document.hidden)return;const list=[...$('ducks').
     const d=list[Math.random()*list.length|0];if(d)d.animate(TRICKS[Math.random()*TRICKS.length|0].map(t=>({transform:t})),{duration:800})},1700);
   setInterval(()=>{if(document.hidden)return;const r=Math.random();if(r<.35)drift('🦋','flit',10+r*180);else if(r<.7)drift('🍃','flit leaf',r*80);else drift('◯','ring',35+Math.random()*20)},3500);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-a=up]');if(!b)return;const p=S.pos[+b.dataset.i];if(p===null)return;
-    const t=$('tiles').children[p];t.animate([{transform:'scale(1)'},{transform:'scale(1.3,.8)'},{transform:'scale(.9,1.15)'},{transform:'scale(1)'}],{duration:500});drift('✨✨','ring',(p/5|0)*100/S.rows);$('map').lastChild.style.left=p%5*20+4+'%'},true)}
+    const t=$('tiles').children[(p/9|0)*S.cols+p%9];t.animate([{transform:'scale(1)'},{transform:'scale(1.3,.8)'},{transform:'scale(.9,1.15)'},{transform:'scale(1)'}],{duration:500});drift('✨✨','ring',(p/9|0)*100/S.rows);$('map').lastChild.style.left=(p%9*20+4)*5/S.cols+'%'},true)}
 const RUBBER=svg(`<path d="M10 58q4 36 46 34t36-30q-14 10-30 2 16-14 8-32-10-20-34-14-20 8-12 34-10 4-14 6z" fill="#ffdb26" ${O}/><path d="M68 32q26-2 24 8-8 12-24 4z" fill="#ff7a1a" ${O}/><circle cx="56" cy="30" r="5" fill="#222"/><circle cx="58" cy="28" r="1.8" fill="#fff"/><path d="M30 66q16 16 34 2" fill="none" ${O}/><ellipse cx="36" cy="28" rx="5" ry="9" fill="#fff8" transform="rotate(35 36 28)"/>`);
 function burst(x,y,icons,n){if(still)return;for(let i=0;i<n;i++){const e=document.createElement('span');e.textContent=icons[i%icons.length];e.style.cssText=`position:fixed;left:${x}px;top:${y}px;z-index:2000;pointer-events:none;font-size:20px`;document.body.append(e);
   const a=Math.random()*6.28,d=40+Math.random()*90;e.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-40}px) rotate(${a}rad)`,opacity:1},{transform:`translate(${Math.cos(a)*d*1.2}px,${Math.sin(a)*d+60}px)`,opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>e.remove()}}
