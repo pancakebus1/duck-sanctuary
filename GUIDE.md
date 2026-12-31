@@ -5,7 +5,7 @@
   - `index.html`: the page layout.
   - `css/styles.css`: colors, layout, animations.
   - `js/`: loaded in this order, sharing one set of variables:
-    `art.js`, `state.js`, `ducks.js`, `ui.js`, `games.js`, `extras.js`, `cloud.js`, `online.js`, `main.js`.
+    `art.js`, `state.js`, `ducks.js`, `ui.js`, `games.js`, `extras.js`, `cloud.js`, `scenery.js`, `collection.js`, `backdrop.js`, `online.js`, `main.js`.
 - `stats/stats-script.gs`: the Google Sheets analytics receiver.
 - `package.json`, `capacitor.config.json`: for the iPhone app.
 

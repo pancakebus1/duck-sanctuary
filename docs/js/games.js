@@ -19,7 +19,7 @@ function ask(t,h){$('gh').innerHTML=`<b>${t}</b><br>${h}`;$('game').style.displa
 let peek=null;
 const close_=()=>{peek=null;$('modal').style.display='none'};
 function info(i){if(i<0)return;const t=ST[i];peek=i;
-  ask(t.n,(isProd(i)?`Level ${S.lv[i]}${badge(i)}<br>${rate(i).toFixed(1)} 🪨 per second${near(i)?' with neighbor bonus':''}<br>${working().includes(i)?'Duck working':'Paused, waiting for a duck'}`:i===6?nests():'A spot for off-shift ducks')+`<br><br>${btn('place','Move',`data-i="${i}"`)} ${btn('remove','Put away',`data-i="${i}"`)} ${isProd(i)?btn('up','Upgrade '+fmt(cost(i)),`class="go" data-i="${i}" data-need="p:${cost(i)}"`):''} ${btn('wait','Close')}`);top_()}
+  ask(t.n,(isProd(i)?`Level ${S.lv[i]}${badge(i)}<br>${rate(i).toFixed(1)} 🪨 per second${near(i)?' with neighbor bonus':''}<br>${working().includes(i)?'Duck working':'Paused, waiting for a duck'}`:i===6?nests():'A spot for off-shift ducks')+`<br><br>${btn('l-open','Looks',`data-i="${i}"`)} ${btn('place','Move',`data-i="${i}"`)} ${btn('remove','Put away',`data-i="${i}"`)} ${isProd(i)?btn('up','Upgrade '+fmt(cost(i)),`class="go" data-i="${i}" data-need="p:${cost(i)}"`):''} ${btn('wait','Close')}`);top_()}
 function play(id){
   const[name,help,pay,mins]=GAMES[id],g=$('game'),timers=[],every=(f,ms)=>timers.push(setInterval(f,ms));
   const add=(tag,css,html='')=>{const e=document.createElement(tag);e.style.cssText=css;e.innerHTML=html;g.append(e);return e};

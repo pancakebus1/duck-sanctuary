@@ -29,7 +29,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='ascend')[523,659,784,1047].forEach((f,n)=>setTimeout(()=>blip(f),n*120));
   else if(a==='up')[660,880].forEach((f,n)=>setTimeout(()=>blip(f),n*90))});
 const CUPS=[['Bronze',1e4,'#b87333',{dew:10},'10 💧'],['Silver',1e5,'#a9b4bd',{down:5},'5 ✨'],['Gold',1e6,'#e6b422',{shell:3},'3 🐚'],['Platinum',1e7,'#7fd6d0',{eggs:5},'5 🥚'],['Diamond',1e8,'#6ab7ff',{eggs:15,plumes:1},'15 🥚 1 plume']];
-const feed=()=>ask(`Feed your ducks: ${S.weed} 🌿`,'Each level makes that duck’s station 5% faster. Quests and games earn duckweed.'+Array.from({length:S.ducks},(_,d)=>{const L=S.dl[d]||0,c=5*(L+1);return `<div class="card"><span>${SP[d][0]}, level ${L}</span>${btn('t-eat','Feed '+c+' 🌿',`data-i="${d}" ${S.weed<c?'disabled':''}`)}</div>`}).join('')+btn('wait','Close'));
+const feed=()=>ask(`Feed your ducks: ${S.weed} 🌿`,'Each level makes that duck’s station 5% faster. Quests and games earn duckweed.'+Array.from({length:S.ducks},(_,d)=>{const L=S.dl[d]||0,c=5*(L+1);return `<div class="card"><span>${SP[sp(d)][0]}, level ${L}</span>${btn('t-eat','Feed '+c+' 🌿',`data-i="${d}" ${S.weed<c?'disabled':''}`)}</div>`}).join('')+btn('wait','Close'));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a^="t-"]');if(!b)return;const a=b.dataset.a,k=b.dataset.i;
   if(a==='t-feed')feed();else if(a==='t-eat'){const c=5*((S.dl[k]||0)+1);if(S.weed>=c){S.weed-=c;S.dl[k]=(S.dl[k]||0)+1;feed();blip(700)}}
   else if(a==='t-cup'&&!S.claimed[k]){const[n,c]=k.split('-');if((S.earn[n]||0)>=CUPS[c][1]*TIERS[n].x){S.claimed[k]=1;for(const w in CUPS[c][3])S[w]+=CUPS[c][3][w]}}});

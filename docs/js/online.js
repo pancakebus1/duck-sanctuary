@@ -43,5 +43,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a^="x-"]')
   else if(a==='buy'){const c=PREMIUM[k][2];if(S.eggs>=c){S.eggs-=c;if(k==='galaxy'||k==='ruby')S.pets.push(k);else S.stock[k]=(S.stock[k]||0)+1;save();shop()}}
   else if(a==='put'){S.pick=k;close_();tab=null;placing='d';$('note').textContent='Tap a dashed spot.'}
   else if(a==='set'&&admin){for(const w in WALLET)S[w]=Math.max(0,+$('w-'+w).value||0);save();panel_()}
-  else if(a==='all'&&admin){S.tier=TIERS.length-1;S.rows=8;S.ducks=SP.length;S.own=S.own.map(()=>true);S.lv=S.lv.map((v,i)=>isProd(i)?Math.max(v,150):v);save();panel_()}
+  else if(a==='all'&&admin){S.tier=TIERS.length-1;S.rows=8;S.ducks=12;S.own=S.own.map(()=>true);S.lv=S.lv.map((v,i)=>isProd(i)?Math.max(v,150):v);save();panel_()}
   else if(a==='end')adminEnd()});

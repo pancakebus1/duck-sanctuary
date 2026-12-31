@@ -21,7 +21,7 @@ function plan(n){
 const working=()=>[...$('ducks').children].filter(e=>e.dataset.there&&e.dataset.s[0]==='w').map(e=>+e.dataset.s.slice(1));
 function show(el,d,st){
   const h=HATS[S.hat],k=st[0];el.className='duck '+({w:'work',r:'rest',p:'play',i:'coop',f:'study'}[k]||'roam');
-  el.firstChild.innerHTML=k==='w'?duck(d,h).replace('0 0 100 100','0 0 135 100').replace('</svg>',`<g class="t t${st.slice(1)%4}">${TOOLS[st.slice(1)%4]}</g>${hand(0,SP[d][1])}</svg>`):duck(d,h,k==='r');
+  el.firstChild.innerHTML=k==='w'?duck(sp(d),h).replace('0 0 100 100','0 0 135 100').replace('</svg>',`<g class="t t${st.slice(1)%4}">${TOOLS[st.slice(1)%4]}</g>${hand(0,SP[sp(d)][1])}</svg>`):duck(sp(d),h,k==='r');
   el.style.width=k==='w'?'23%':k==='i'?'13%':'17%';
 }
 function act(){
@@ -31,11 +31,11 @@ function act(){
   job.forEach((j,d)=>{
     if(!box.children.length)box.innerHTML=[30,62].map(x=>`<div class="duck roam baby" style="left:${x}%;top:82%"><span>${duck(1,'')}</span></div>`).join('');
     let el=els[d];
-    if(!el){el=document.createElement('div');el.innerHTML=`<span></span><small>${SP[d][0]}</small>`;el.style.left=10+d*11+'%';el.style.top='75%';el.className='duck roam';box.append(el);els[d]=el}
+    if(!el){el=document.createElement('div');el.innerHTML=`<span></span><small></small>`;el.style.left=10+d*11+'%';el.style.top='75%';el.className='duck roam';box.append(el);els[d]=el}
     let st=j,at=S.pos[j[0]==='w'?+j.slice(1):j==='r'?4:5];
     if(j==='p'&&S.pos[11]!==null&&!(d%2))at=S.pos[11];else if(j==='p'&&(at===null||d%2)){st='s';at=null}else if(at===null){st='i';at=S.pos[6];if(at===null)st='s'}
     if(S.focus&&st[0]!=='w')st='f';
-    const id=st+','+at+','+S.hat+','+S.rows;if(el.dataset.id===id)return;
+    el.querySelector('small').textContent=SP[sp(d)][0];const id=sp(d)+','+st+','+at+','+S.hat+','+S.rows;if(el.dataset.id===id)return;
     el.dataset.id=id;el.style.visibility='';el.dataset.s=st;delete el.dataset.there;clearTimeout(el.t);
     show(el,d,'x');el.classList.add('walk');
     if(st==='f'||st==='s'){if(st==='s'){el.dataset.there=1;el.className='duck'}waddle();return}
