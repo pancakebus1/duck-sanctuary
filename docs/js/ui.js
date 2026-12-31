@@ -8,10 +8,11 @@ function top_(){
 }
 const card=(t,b)=>`<div class="card"><span>${t}</span><span>${b}</span></div>`;
 const btn=(a,t,extra='')=>`<button data-a="${a}" ${extra}>${t}</button>`;
+const put=(id,h)=>{const e=$(id);if(e._h!==h)e.innerHTML=e._h=h};
 function draw(){
   act();
   $('guest').innerHTML=S.qd&&S.qd.d===day()&&S.qd.n>=3&&S.frog!==day()?`<button data-a="frog" aria-label="A visitor">${GUESTS[S.cards.length%3][0]}</button>`:'';
-  $('tiles').innerHTML=Array.from({length:5*S.rows},(_,t)=>{const s=S.pos.indexOf(t),silo=S.silos.includes(t),dc=S.deco.indexOf(t),open=placing!==null&&(placing!==11||RING.includes(t))&&s<0&&!silo&&dc<0&&!WATER.includes(t);return `<button data-a="tile" data-i="${t}" aria-label="${s<0?'Spot':ST[s].n} ${t+1}" class="${open?'open':''}" style="z-index:${(t/5|0)*10+9}" ${open||(placing===null&&(s>=0||silo||dc>=0))?'':'disabled'}>${silo?SILO:dc>=0?S.style[t]||['🌷','🏮','🌾','🌼'][dc%4]:s<0?'':artFor(s)}</button>`}).join('');
+  put('tiles',Array.from({length:5*S.rows},(_,t)=>{const s=S.pos.indexOf(t),silo=S.silos.includes(t),dc=S.deco.indexOf(t),open=placing!==null&&(placing!==11||RING.includes(t))&&s<0&&!silo&&dc<0&&!WATER.includes(t);return `<button data-a="tile" data-i="${t}" aria-label="${s<0?'Spot':ST[s].n} ${t+1}" class="${open?'open':''}" style="z-index:${(t/5|0)*10+9}" ${open||(placing===null&&(s>=0||silo||dc>=0))?'':'disabled'}>${silo?SILO:dc>=0?S.style[t]||['🌷','🏮','🌾','🌼'][dc%4]:s<0?'':artFor(s)}</button>`}).join(''));
   const R=S.rows,H=R,m=$('map');m.style.aspectRatio='5/'+H;$('world').style.width=`min(100%,calc((100dvh - 215px) * ${5/H}))`;
   $('tiles').style.gridTemplateRows=`repeat(${R},1fr)`;m.style.setProperty('--t',115/H+'%');m.style.setProperty('--b',(H-3.85)*100/H+'%');
   skin();scenery();backdrop();document.body.dataset.bg=S.bg;$('map').dataset.bl=S.bl;const full=(S.pos.filter(p=>p!==null).length+S.silos.length+S.deco.filter(x=>x!==null).length)/(5*R-5);
@@ -26,7 +27,7 @@ function draw(){
   if(tab==='Journal')h+='<p><b>Postcards</b></p>'+(S.cards.map(n=>card(`${GUESTS[n][0]} <b>${GUESTS[n][1]}</b><br>${GUESTS[n][2]}`,'')).join('')||'<p>Finish 3 quests in a day to meet a visitor.</p>');
   if(tab==='Kitchen')h=card(`Duckweed: ${S.weed} 🌿`,btn('t-feed','Feed ducks'))+h;
   if(tab==='Trophy')h=TIERS.slice(0,Math.max(S.tier+1,S.earn.length)).map((t,n)=>card(`<b>${t.n}</b><br>Earned ${fmt(S.earn[n]||0)} 🪨<br>`+CUPS.map((c,k)=>{const need=c[1]*t.x,id=n+'-'+k;return `<span style="color:${c[2]}">🏆</span> ${c[0]} at ${fmt(need)}: ${c[4]} `+(S.claimed[id]?'✓':(S.earn[n]||0)>=need?btn('t-cup','Claim',`class="go" data-i="${id}"`):'')}).join('<br>'),'')).join('');
-  $('panel').innerHTML=h;
+  put('panel',h);
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=S.tasks[e.dataset.t].name);
   $('sheet').style.display=tab?'flex':'none';
   $('nav').innerHTML=[['Kitchen','🔨','Build'],['Play','🎮','Games'],['Quests','📝','Quests'],['Shop','🛍️','Shop'],['Journal','📖','Journal'],['Trophy','🏆','Trophies']].map(([t,icon,label])=>btn('tab',`${icon}<small>${label}</small>`,`data-i="${t}" class="${t===tab?'on':''}"`)).join('');

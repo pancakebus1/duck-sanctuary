@@ -9,7 +9,11 @@ if(!S.coopSet){S.coopSet=1;const free=[20,24,0,4,...Array(25).keys()].find(t=>!W
 let tab=null,placing=null,key='',ac,amb,playing=false;
 const GROW=[3000,15000,50000];
 const SILO=svg(`<path d="M25 40h50v48H25z" fill="#e9c27a" ${O}/><path d="M25 57h50M25 73h50" ${O}/><circle cx="50" cy="32" r="24" fill="#ffe07a" ${O}/><circle cx="41" cy="28" r="4"/><circle cx="59" cy="28" r="4"/><ellipse cx="50" cy="39" rx="11" ry="6" fill="#ff9f43" ${O}/>`);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('note').textContent='This browser isn’t saving progress.'}};
+// strip markup from saves that come from a code or the server
+function clean(v){if(typeof v==='string')return v.replace(/[<>"`]/g,'');if(Array.isArray(v))return v.map(clean);
+  if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).filter(([k])=>k!=='__proto__').map(([k,x])=>[clean(k),clean(x)]));return v}
+function load(d){d=clean(d);for(const[k,max]of[['ducks',12],['rows',8],['tier',8]])if(k in d)d[k]=Math.min(max,Math.max(0,+d[k]||0));Object.assign(S,d)}
+const save=()=>{if(window.wiped)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('note').textContent='This browser isn’t saving progress.'}};
 const near=i=>S.pos.some((p,j)=>isProd(j)&&j!==i&&p!==null&&Math.abs(p%5-S.pos[i]%5)+Math.abs((p/5|0)-(S.pos[i]/5|0))===1);
 const rate=i=>S.pos[i]===null?0:duckBonus(i)*ST[i].r*S.lv[i]*2**(S.lv[i]/25|0)*(near(i)?1.25:1)*TIERS[S.tier].x*(1+.05*S.feathers*(1+.1*E('hearth')))*(1+.15*R('spoon'))*(1+.1*R('paddle'))*(1+.05*(S.relics||0))*(S.traits.legacy?1.1:1)*(S.tier>=1&&i===3?2:1)*(S.tier>=2&&S.pos[4]!==null?1.2:1)*(S.tier>=5&&i===2?3:1)*(S.tier>=7?1.5:1);
 const scale=()=>TIERS[S.tier].x*1.5**S.tier,price=i=>Math.floor(ST[i].c*scale());
@@ -20,7 +24,7 @@ const dayNo=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth()
 const snd=()=>S.snd||(S.snd={m:true,s:true,mv:.4,sv:.7});
 function note(f,len,vol,type='sine',at=0,to){ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);
   g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(Math.max(.001,vol),t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
-function blip(f=520){const v=snd();if(v.s&&v.sv>0)note(f,.2,.16*v.sv,'sine',0,f*1.25)}
+function blip(f=520){const v=snd();try{if(v.s&&v.sv>0)note(f,.2,.16*v.sv,'sine',0,f*1.25)}catch(e){}}
 function sound(){
   if(amb){amb.stop();amb=null;return}
   ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();

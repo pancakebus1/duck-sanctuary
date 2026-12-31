@@ -145,3 +145,10 @@ nav{background:repeating-linear-gradient(90deg,#c8925e 0 70px,#a9774f 70px 73px)
 #backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none}#backdrop svg{width:100%;height:100%}
 #weather{position:fixed;inset:0;width:100%;height:100%;z-index:300;pointer-events:none}
 #note:not(:empty){background:#fff8e8e6;color:#4a2f1e!important;border-radius:14px;padding:3px 12px;width:fit-content;margin-inline:auto;box-shadow:0 2px 8px #0002}
+#tiles svg,#tiles .art,.duck svg{filter:none}#tiles svg{animation:none}
+#goal{margin:6px 0;padding:6px 12px;font-size:16px}
+#modal{padding:6px}#modal .box{width:min(100%,560px);max-height:96vh;overflow-y:auto}
+#modal.playing #game{height:68vh;height:68dvh}#modal.playing .box{border-radius:20px}#quit{width:48px;height:48px;font-size:22px}
+#game button{font-size:38px;min-width:64px;min-height:64px}#game button.cell{font-size:40px;min-height:74px}
+.duck.bounce.bounce.bounce svg{animation:bouncy .55s ease-out infinite alternate}@keyframes bouncy{from{transform:translateY(8%) scale(1.12,.86)}to{transform:translateY(-45%) scale(.94,1.08)}}
+.duck.slide.slide.slide svg{animation:slide 1.5s ease-in infinite}

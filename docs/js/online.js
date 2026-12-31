@@ -6,7 +6,7 @@ function adminEnd(){if(!admin)return;const old=JSON.parse(admin.snap);Object.key
   try{localStorage.removeItem(AKEY)}catch(e){}save();close_();draw();$('note').textContent='Test mode ended. Your pond is back as it was.'}
 function adminCheck(){if(admin&&Date.now()>=admin.end)adminEnd()}
 const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-const ADMIN_HASH='baf555b4ef82fea98ac01d2b2c6abec44755601cdf707a8cc7133d16c1bf3222';
+const ADMIN_HASH='496ef5dbc59174f79dd78a5274f978575dfa7ea6e61d65a61a6ce41f74db48ce';
 const PROMOS={WELCOMEPOND:{p:1000},QUACKPACK:{dew:10,shell:2}};
 const WALLET={p:'Pebbles',dew:'Dewdrops',down:'Golden down',shell:'Star Shells',eggs:'Golden Eggs',feathers:'Feathers',plumes:'Plumes'};
 const PREMIUM={fountain:['⛲','Fountain',40],carousel:['🎠','Carousel',80],rainbow:['🌈','Rainbow arch',60],galaxy:['Galaxy duck','hue-rotate(220deg) saturate(2)',120],ruby:['Ruby duck','hue-rotate(-50deg) saturate(3)',150]};
@@ -29,11 +29,14 @@ function race(pick){if(S.raced===day())return void($('note').textContent='One pr
   $('track').innerHTML=times.map((t,i)=>`<div style="background:var(--water);margin:4px;border-radius:12px"><div class="racer" style="width:18%">${duck(i,'')}</div></div>`).join('');
   [...document.querySelectorAll('.racer')].forEach((e,i)=>e.animate([{marginLeft:'0'},{marginLeft:'82%'}],{duration:times[i]*1000,fill:'forwards',easing:'ease-in-out'}));
   setTimeout(()=>{const won=w===pick;if(won){S.p+=500*TIERS[S.tier].x;save()}if($('win'))$('win').textContent=`${SP[w][0]} wins! ${won?'You earned pebbles.':'Better luck tomorrow.'}`},5000)}
-const panel_=()=>ask('Test mode',`Ends and restores your pond in ${Math.ceil((admin.end-Date.now())/6e4)} min.`+Object.entries(WALLET).map(([k,n])=>row(n,`<input type="number" min="0" id="w-${k}" value="${Math.floor(S[k]||0)}" style="width:120px" aria-label="${n}">`)).join('')+`${btn('x-set','Apply')} ${btn('x-all','Unlock all tiers')} ${btn('x-end','End now')} ${btn('wait','Close')}`);
-async function redeem(raw){const c=raw.trim().toUpperCase();if(!c)return;
-  if(await hash(c)===ADMIN_HASH){if(!admin){admin={snap:JSON.stringify(S),end:Date.now()+18e5};try{localStorage.setItem(AKEY,JSON.stringify(admin))}catch(e){admin=null;return void($('note').textContent='Test mode needs storage to be on.')}}return panel_()}
-  const g=PROMOS[c];if(!g||S.used.includes(c))$('note').textContent=g?'You already used that code.':'That code isn’t valid.';
-  else{S.used.push(c);for(const k in g)S[k]+=g[k];$('note').textContent='Code redeemed!';save()}close_()}
+const panel_=()=>ask('Developer mode',`Everything is unlocked. Your real pond comes back in ${Math.ceil((admin.end-Date.now())/6e4)} min.<br><br><b>Jump to a sanctuary</b><br>${TIERS.map((t,i)=>btn('x-tier',i+1+'. '+t.n,`data-i="${i}"`)).join(' ')}<br><br>${btn('x-end','End now')} ${btn('wait','Close')}`);
+function unlockAll(){Object.assign(S,{p:1e18,dew:99999,down:99999,shell:99999,eggs:99999,feathers:500,plumes:99,weed:99999,ducks:12,rows:8,cds:{},own:S.own.map(()=>true),looks:LOOKS.map(l=>l[1]),styles:Object.keys(STYLE),hats:HATS.map((_,i)=>i),spx:DUCKSHOP.map((_,i)=>first+i),pets:['galaxy','ruby'],stock:{fountain:5,carousel:5,rainbow:5},siloOwned:20});save();draw()}
+const result=(ok,t)=>ask(ok?'✅ Code worked':'❌ Code didn’t work',t+'<br><br>'+btn('wait','OK'));
+async function redeem(raw){const c=raw.trim().toUpperCase();if(!c)return result(false,'Type a code first.');
+  let h='';try{h=await hash(c)}catch(e){}
+  if(h===ADMIN_HASH){if(!admin){admin={snap:JSON.stringify(S),end:Date.now()+9e5};try{localStorage.setItem(AKEY,JSON.stringify(admin))}catch(e){admin=null;return result(false,'Developer mode needs browser storage.')}unlockAll()}return panel_()}
+  const g=PROMOS[c];if(!g)return result(false,'Check the spelling and try again.');if(S.used.includes(c))return result(false,'You already used that code.');
+  S.used.push(c);for(const k in g)S[k]+=g[k];save();draw();result(true,'You got '+Object.entries(g).map(([k,v])=>v+' '+WALLET[k]).join(' and ')+'.')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a^="x-"]');if(!b)return;const a=b.dataset.a.slice(2),k=b.dataset.i;
   if(a==='code')ask('Redeem a code',`<input type="text" id="promo" aria-label="Code" style="width:100%"><br><br>${btn('x-go','Redeem','class="go"')} ${btn('wait','Close')}`);
   else if(a==='go')redeem($('promo').value);
@@ -43,5 +46,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a^="x-"]')
   else if(a==='buy'){const c=PREMIUM[k][2];if(S.eggs>=c){S.eggs-=c;if(k==='galaxy'||k==='ruby')S.pets.push(k);else S.stock[k]=(S.stock[k]||0)+1;save();shop()}}
   else if(a==='put'){S.pick=k;close_();tab=null;placing='d';$('note').textContent='Tap a dashed spot.'}
   else if(a==='set'&&admin){for(const w in WALLET)S[w]=Math.max(0,+$('w-'+w).value||0);save();panel_()}
-  else if(a==='all'&&admin){S.tier=TIERS.length-1;S.rows=8;S.ducks=12;S.own=S.own.map(()=>true);S.lv=S.lv.map((v,i)=>isProd(i)?Math.max(v,150):v);save();panel_()}
+  else if(a==='tier'&&admin){S.tier=+k;save();draw();panel_()}
   else if(a==='end')adminEnd()});

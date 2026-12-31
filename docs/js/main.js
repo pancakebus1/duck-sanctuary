@@ -21,7 +21,7 @@ document.addEventListener('click',e=>{
   else if(a==='wx'){const W=['Auto','Day','Dusk','Rain','Snow'];S.wx=W[(W.indexOf(S.wx||'Auto')+1)%5];sky()}
   else if(a==='frog'){S.frog=day();S.dew+=5;$('note').textContent='Postcard from a sleepy frog: “Your pond is the best nap spot.” +5 dew'}
   else if(a==='play'){const id=b.dataset.i;
-    if(Date.now()<(S.cds[id]||0))ask(GAMES[id][0]+' is resting',`Wait for the timer, or use 1 Star Shell 🐚 to play now. You have ${S.shell}.<br><br><span data-cd="${id}"></span><br><br>${btn('skip','Use 1 🐚',`data-i="${id}" class="go" data-need="shell:1"`)} ${btn('wait','Wait')}`);else play(id);top_();return}
+    if(!admin&&Date.now()<(S.cds[id]||0))ask(GAMES[id][0]+' is resting',`Wait for the timer, or use 1 Star Shell 🐚 to play now. You have ${S.shell}.<br><br><span data-cd="${id}"></span><br><br>${btn('skip','Use 1 🐚',`data-i="${id}" class="go" data-need="shell:1"`)} ${btn('wait','Wait')}`);else play(id);top_();return}
   else if(a==='skip'&&S.shell>0){S.shell--;S.cds[b.dataset.i]=0;play(b.dataset.i);return}
   else if(a==='frog'){S.cards.push(S.cards.length%3);S.frog=day();S.dew+=5;$('note').textContent='A new postcard is in your Journal. +5 dew'}
   else if(a==='win'){const k=b.dataset.i;if(Date.now()-(S.wins[k]||0)<36e5){$('note').textContent='Already counted. Come back in an hour.';return}S.wins[k]=Date.now();S.dew++;tab=null;$('note').textContent=WINS[k]+'. Your ducks are cheering!';
@@ -55,7 +55,7 @@ document.addEventListener('click',e=>{
     if(r<.6){S.p+=coins;won=coins+' pebbles'}else if(r<.85){S.dew+=2;won='2 dewdrops'}else if(r<.96){S.down++;won='1 golden down'}else{S.shell++;won='1 Star Shell'}
     $('note').textContent='The rubber duck squeaked out '+won+'!'}
   else if(a==='backup'){ask('Save backup',`Copy this code to keep your pond. To restore, paste a code over it and tap Restore.<br><textarea id="code" rows="5" style="width:100%" aria-label="Save code"></textarea><br>${btn('restore','Restore')} ${btn('wait','Close')}`);$('code').value=JSON.stringify(S);$('code').select();return}
-  else if(a==='restore'){try{const d=JSON.parse($('code').value);if(typeof d.p!=='number'||!Array.isArray(d.pos))throw 0;Object.assign(S,d);close_();$('note').textContent='Pond restored.'}catch(x){$('note').textContent='That code didn’t work. Paste the whole code and try again.';close_()}}
+  else if(a==='restore'){try{const d=JSON.parse($('code').value);if(typeof d.p!=='number'||!Array.isArray(d.pos))throw 0;load(d);close_();$('note').textContent='Pond restored.'}catch(x){$('note').textContent='That code didn’t work. Paste the whole code and try again.';close_()}}
   else if(a==='sign'){ask('Make the pond bigger?',`${btn('grow','Expand for '+GROW[S.rows-5]+' 🪨',`class="go" data-need="p:${GROW[S.rows-5]}"`)} ${btn('wait','Not now')}`);top_();return}
   else if(a==='shell'&&S.p>=1000){S.p-=1000;S.shell++}
   blip();draw();save();if(['up','buy','duck','grow','do','tile'].includes(a))track(a);if(peek!==null)info(peek);
@@ -137,12 +137,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(['ascend','grow','fly','rise'].includes(a))burst(innerWidth/2,innerHeight/3,['🎉','🪶','⭐','🌸'],32);
   else if(['duck','hat','buy','frog','boat'].includes(a))burst(e.clientX,e.clientY,['✨','💛','🪨'],9)},true);
 if(!still)setInterval(()=>{if(document.hidden)return;const r=Math.random();if(r<.4){drift('🐟','fish',38+Math.random()*16)}else if(r<.6)drift('','cloud',5+Math.random()*60);else drift('🫧','bubble',45+Math.random()*15)},4200);
-if(!still){setInterval(()=>{if(document.hidden)return;const r=Math.random();if(r<.3)drift('🐸','hopper',86);else if(r<.55)drift('🐌','snail',91);else if(r<.8)drift('🪶','feather',0);else drift('🐝','flit',20+Math.random()*60)},6000);
-  setInterval(()=>{if(document.hidden)return;$('ducks').querySelectorAll('.walk').forEach(d=>{const q=d.getBoundingClientRect(),m=$('map').getBoundingClientRect(),f=document.createElement('span');f.className='step';f.style.left=(q.left+q.width/2-m.left)+'px';f.style.top=(q.bottom-m.top-6)+'px';f.onanimationend=()=>f.remove();$('map').append(f)})},350)}
+if(!still){setInterval(()=>{if(document.hidden)return;const r=Math.random();if(r<.3)drift('🐸','hopper',86);else if(r<.55)drift('🐌','snail',91);else if(r<.8)drift('🪶','feather',0);else drift('🐝','flit',20+Math.random()*60)},6000);}
 let from=null;
 function thing(t){const silo=S.silos.includes(t);if(!silo&&!S.deco.includes(t))return;
   ask(silo?'Duck silo':'Pond decoration',(silo?'Stores 30 minutes of away earnings.':'A little something pretty. Removing it returns 300 🪨.')+`<br><br>${btn('move','Move',`data-i="${t}"`)} ${btn('toss','Remove',`data-i="${t}"`)} ${btn('wait','Close')}`)}
 setInterval(()=>{if(document.hidden||playing||document.querySelector('.kid')||!PROD.some(n=>S.pos[n]!==null)||Math.random()>(S.tier>=8?.7:.35))return;
   const k=document.createElement('button');k.className='kid';k.dataset.a='kid';k.setAttribute('aria-label','Rubber duck');k.innerHTML=RUBBER;k.style.top=30+Math.random()*50+'%';k.onanimationend=e=>{if(e.target===k)k.remove()};$('map').append(k)},30000);
 draw();tick();sky();track('open');save();
-if(!S.seen){S.seen=1;save();ask('Welcome to your pond',`Place a station from Build to start earning. Add quests for boosts, and tap visiting rubber ducks for gifts.${STATS_URL?' This test version records anonymous scores and progress.':''}<br><br>${btn('wait','Start')} ${btn('e-tour','Take the tour')}`)}setInterval(pops,3000);setInterval(sky,6e5);setInterval(waddle,3200);setInterval(tick,500);setInterval(save,5000);addEventListener('pagehide',save);
+setInterval(pops,3000);setInterval(sky,6e5);setInterval(waddle,3200);setInterval(tick,500);setInterval(save,5000);addEventListener('pagehide',save);

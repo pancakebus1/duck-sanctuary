@@ -16,7 +16,7 @@ candy:['Candy','down',15,'hue-rotate(-45deg) saturate(1.7)',dot(12,24,10,'#ff7fc
 pirate:['Pirate','shell',3,'sepia(.7) brightness(.9)','<path d="M14 58V4" stroke="#5b4034" stroke-width="4"/>'+shape('M14 6h30l-8 9 8 9H14z','#333')+dot(26,15,4,'#fff')],
 space:['Space','shell',4,'hue-rotate(190deg) saturate(1.4)',dot(84,18,11,'#c3a6f2')+'<path d="M66 24q18 4 36-14" fill="none" stroke="#ffd34d" stroke-width="3"/>'+dot(10,14,3,'#fff')+dot(30,6,2,'#fff')],
 fairy:['Fairy garden','shell',4,'hue-rotate(60deg) brightness(1.1)',shape('M2 80q12-22 26 0zM78 84q10-18 20 0z','#ff7f73')+shape('M12 80h8v12h-8zM85 84h6v8h-6z','#fff1d6')+dot(14,22,3,'#fff49a')+dot(88,44,4,'#fff49a')]};
-function artFor(i,id=S.sl?.[i]){const L=STYLE[id];return L?ST[i].art.replace('<g filter',`<g style="filter:${L[3]}"><g filter`).replace('</svg>','</g>'+L[4]+'</svg>'):ST[i].art}
+function artFor(i,id=S.sl?.[i]){const L=STYLE[id];return L?ST[i].art.replace('<g class="art"',`<g style="filter:${L[3]}"><g class="art"`).replace('</svg>','</g>'+L[4]+'</svg>'):ST[i].art}
 const hat=(d,c)=>`<path d="${d}" fill="${c}" ${O}/>`;
 HATS.push(hat('M34 14h42L68-2H42z','#333')+hat('M28 14h54v6H28z','#333'),hat('M35 16l4-20 10 10 6-13 6 13 10-10 4 20z','#ffd34d'),hat('M32 17q4-28 46 0z','#fff')+dot(55,0,6,'#ff6f61'),hat('M24 18q31-16 62 0-31 8-62 0z','#e8c25a')+hat('M40 13q15-20 30 0z','#e8c25a'),dot(42,10,7,'#ff9fbd')+dot(55,6,7,'#ffd34d')+dot(68,10,7,'#c3a6f2'),hat('M55 12l-20-12v22zM55 12l20-12v22z','#e0646c'),hat('M38 16l17-30 17 30z','#6c8fd6')+dot(55,-14,4,'#fff'));
 const HATNAMES=['No hat','Leaf cap','Red beanie','Blue beanie','Plum beanie','Top hat','Crown','Santa bobble','Straw hat','Flower crown','Big bow','Wizard cone'];
@@ -42,5 +42,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a^="l-"],[
   else if(a==='d-swap'){const[d,x]=k.split(':').map(Number);S.roster[d]=x;save();roster()}});
 function title(){const t=document.createElement('div');t.id='title_';
   t.innerHTML=`<div class="card" style="flex-direction:column;width:min(90%,340px);text-align:center;padding:20px"><div style="width:140px">${duck(0,HATS[S.hat])}</div><h1 style="margin:0">Duck Sanctuary</h1>${auth?`<span>Welcome back, ${esc(auth.name)}</span>`:''}<button class="go" data-s="go">${auth?'Continue':'Start'}</button>${auth?'':'<button data-s="acct">Create account</button><button data-s="acct">Sign in</button><small>Without an account, progress stays on this device only.</small>'}</div>`;
-  t.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;t.remove();if(b.dataset.s==='acct'){close_();account()}};document.body.append(t)}
+  t.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;t.remove();if(b.dataset.s==='acct'){close_();account()}
+    if(!S.toured){const w=setInterval(()=>{const m=$('modal').style.display;if(!m||m==='none'){clearInterval(w);S.toured=1;save();tour(0)}},300)}};document.body.append(t)}
 setTimeout(title,0);
