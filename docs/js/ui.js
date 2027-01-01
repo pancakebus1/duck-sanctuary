@@ -9,7 +9,7 @@ function top_(){
 const card=(t,b)=>`<div class="card"><span>${t}</span><span>${b}</span></div>`;
 const btn=(a,t,extra='')=>`<button data-a="${a}" ${extra}>${t}</button>`;
 const put=(id,h)=>{const e=$(id);if(e._h!==h)e.innerHTML=e._h=h};
-function draw(){applyPond();ensureHouse();
+function draw(){setWorld();applyPond();ensureHouse();
   act();
   $('guest').innerHTML=S.qd&&S.qd.d===day()&&S.qd.n>=3&&S.frog!==day()?`<button data-a="frog" aria-label="A visitor">${GUESTS[S.cards.length%3][0]}</button>`:'';
   put('tiles',Array.from({length:S.cols*S.rows},(_,n)=>{const t=(n/S.cols|0)*9+n%S.cols;const s=S.pos.indexOf(t),silo=S.silos.includes(t),dc=S.deco.indexOf(t),open=placing!==null&&(placing===11?WATER.includes(t)||RING.includes(t):!WATER.includes(t))&&s<0&&!silo&&dc<0;return `<button data-a="tile" data-i="${t}" aria-label="${s<0?'Spot':ST[s].n} ${t+1}" class="${open?'open':''}" style="z-index:${(t/9|0)*10+9}" ${open||(placing===null&&(s>=0||silo||dc>=0||WATER.includes(t)))?'':'disabled'}>${silo?SILO:dc>=0?decorArt(t,dc):s<0?'':artFor(s)}</button>`}).join(''));
@@ -18,8 +18,8 @@ function draw(){applyPond();ensureHouse();
   skin();scenery();backdrop();document.body.dataset.bg=S.bg;$('map').dataset.bl=S.bl;$('map').dataset.dk=S.dk||'';const full=(S.pos.filter(p=>p!==null).length+S.silos.length+S.deco.filter(x=>x!==null).length)/(S.cols*R-5);
   $('sign').innerHTML=canGrow()&&full>=.7?'<button data-a="sign">🪧 More room!</button>':'';
   let h='';
-  if(tab==='Kitchen')h=ST.map((s,i)=>!isProd(i)?card(s.n,btn('place',placing===i?'Cancel':S.pos[i]===null?'Place':'Move',`data-i="${i}"`)):S.own[i]?card(`${s.n}, level ${S.lv[i]}<br>${S.pos[i]===null?'Not placed':rate(i).toFixed(1)+' per second<br><i data-st="'+i+'"></i>'+(near(i)?', neighbor bonus':'')}`,btn('place',placing===i?'Cancel':S.pos[i]===null?'Place':'Move',`data-i="${i}"`)+' '+btn('up','Up '+fmt(cost(i)),`class="go" data-i="${i}" data-need="p:${cost(i)}"`)):card(s.n,btn('buy','Buy '+fmt(price(i)),`class="go" data-i="${i}" data-need="p:${price(i)}"`))).join('')+card(`Ducks: ${S.ducks} of 12<br>You need one more duck than stations`,S.ducks<12?btn('duck',`Invite ${SP[sp(S.ducks)][0]} ${fmt(duckPrice())}`,`class="go" data-need="p:${duckPrice()}"`):'All here')+card(`Duck silos: ${S.silos.length} placed of ${S.siloOwned}<br>Each stores 30 minutes while you’re away`,(S.silos.length<S.siloOwned?btn('place',placing==='s'?'Cancel':'Place','data-i="s"'):'')+(S.silos.length?' '+btn('pick','Pick up'):'')+' '+btn('silo','Buy 2 🐚','data-need="shell:2"'))+card('Pond decorations',btn('n-pick','Choose'));
-  if(tab==='Quests')h=card('<span id="ft"></span>',btn('focus',S.focus?'End':'Focus','class="go"'))+`<div class="card"><input type="text" id="title" maxlength="60" placeholder="Drink water" aria-label="New quest"><label><input type="checkbox" id="daily">Daily</label>${btn('add','Add')}</div>`+S.tasks.map((t,i)=>card(`<b data-t="${i}"></b>${t.daily?' (daily)':''}`,btn('do',t.on===day()?'Done':'Complete',`class="go" data-i="${i}" ${t.on===day()?'disabled':''}`)+' '+btn('del','✕',`data-i="${i}" aria-label="Delete"`))).join('')+`<p>Each quest gives 3 dew and a 15-minute 2× boost. Rainy day shields: ${S.shield}</p>`;
+  if(tab==='Kitchen')h=ST.map((s,i)=>hidden(i)?'':!isProd(i)?card(s.n,btn('place',placing===i?'Cancel':S.pos[i]===null?'Place':'Move',`data-i="${i}"`)):S.own[i]?card(`${s.n}, level ${S.lv[i]}<br>${S.pos[i]===null?'Not placed':fmtRate(rate(i))+' per second<br><i data-st="'+i+'"></i>'+(near(i)?', neighbor bonus':'')}`,btn('place',placing===i?'Cancel':S.pos[i]===null?'Place':'Move',`data-i="${i}"`)+' '+btn('up','Up '+fmt(cost(i)),`class="go" data-i="${i}" data-need="p:${cost(i)}"`)):card(s.n,btn('buy','Buy '+fmt(price(i)),`class="go" data-i="${i}" data-need="p:${price(i)}"`))).join('')+card(`Ducks: ${S.ducks} of 12<br>You need one more duck than stations`,S.ducks<12?btn('duck',`Invite ${SP[sp(S.ducks)][0]} ${fmt(duckPrice())}`,`class="go" data-need="p:${duckPrice()}"`):'All here')+card(`Duck silos: ${S.silos.length} placed of ${S.siloOwned}<br>Each stores 30 minutes while you’re away`,(S.silos.length<S.siloOwned?btn('place',placing==='s'?'Cancel':'Place','data-i="s"'):'')+(S.silos.length?' '+btn('pick','Pick up'):'')+' '+btn('silo','Buy 2 🐚','data-need="shell:2"'))+card('Pond decorations',btn('n-pick','Choose'));
+  if(tab==='Quests')h=missionCard()+card('<span id="ft"></span>',btn('focus',S.focus?'End':'Focus','class="go"'));
   if(tab==='Play'){h=Object.entries(GAMES).map(([id,g])=>card(`${g[0]}<br><span data-cd="${id}"></span>`,btn('play','Play',`class="go" data-i="${id}" ${PROD.some(n=>S.pos[n]!==null)?'':'disabled'}`))).join('')}
   if(tab==='Shop'){h=card('1 Star Shell 🐚',btn('shell','1000 🪨','data-need="p:1000"'))+card('30-minute 2× boost',btn('boost','10 💧','data-need="dew:10"'))+card('Duck hats',btn('d-hats','Open'))+card('Duck shop',btn('d-shop','Open'))+card('Looks for buildings and backgrounds',btn('c-shop','Open'))+card('Redeem a code',btn('x-code','Enter'))+card('Premium store 🥚',btn('x-shop','Open'))+card('Ponds, leaderboard, races (preview)',btn('x-hub','Visit'))+card('Friend gifts',btn('send','Send')+' '+btn('open','Open'));}
   if(tab==='Journal')h=PROD.map(i=>[ST[i],i]).map(([s,i])=>S.pos[i]!==null||S.lv[i]>1?card(`<b>${s.n}</b><br>${s.note}${S.lv[i]>=25?' ⭐':''}${badge(i)}`,''):card('An undiscovered recipe','?')).join('')+card(`Hats found: ${S.hats.length-1} of ${HATS.length-1}`,'');
@@ -27,13 +27,15 @@ function draw(){applyPond();ensureHouse();
   if(tab==='Journal')h+='<p><b>Postcards</b></p>'+(S.cards.map(n=>card(`${GUESTS[n][0]} <b>${GUESTS[n][1]}</b><br>${GUESTS[n][2]}`,'')).join('')||'<p>Finish 3 quests in a day to meet a visitor.</p>');
   if(tab==='Kitchen')h=card(`Duckweed: ${S.weed} 🌿`,btn('t-feed','Feed ducks'))+h;
   if(tab==='Trophy')h=TIERS.slice(0,Math.max(S.tier+1,S.earn.length)).map((t,n)=>card(`<b>${t.n}</b><br>Earned ${fmt(S.earn[n]||0)} 🪨<br>`+CUPS.map((c,k)=>{const need=c[1]*t.x,id=n+'-'+k;return `<span style="color:${c[2]}">🏆</span> ${c[0]} at ${fmt(need)}: ${c[4]} `+(S.claimed[id]?'✓':(S.earn[n]||0)>=need?btn('t-cup','Claim',`class="go" data-i="${id}"`):'')}).join('<br>'),'')).join('');
+  if(tab==='Kitchen'&&S.tier===8&&!S.rocket)h=card('<b>Rocket ship</b><br>Your way to the Moon',btn('v-buy','3 plumes','class="go" data-need="plumes:3"'))+h;
   if(tab==='Kitchen'&&canGrow())h+=card(`Pond size ${S.cols} × ${S.rows}`,btn('grow','Expand '+fmt(growCost()),`class="go" data-need="p:${growCost()}"`));
   if(tab==='Quests')h+=orderCard();
-  if(tab==='Play')h=dailyCard()+h;if(tab==='Journal')h=storyCard()+h;
+  if(tab==='Play')h=(PROD.some(n=>S.pos[n]!==null)?'':'<div class="card"><span>🔒 <b>Games are locked.</b> Place a station first: tap <b>Build</b>, then <b>Place</b>, then a square.</span></div>')+btn('q-rules','📖 How to play')+dailyCard()+h;if(tab==='Journal')h=storyCard()+friendCard()+festCard()+h;
+  if(tab)h=`<p class="help">👉 ${HELP[tab]}</p>`+h;
   put('panel',h);
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=S.tasks[e.dataset.t].name);
   $('sheet').style.display=tab?'flex':'none';
-  $('nav').innerHTML=[['Kitchen','🔨','Build'],['Quests','📝','Quests'],['Shop','🛍️','Shop'],['Journal','📖','Journal'],['Trophy','🏆','Trophies']].map(([t,icon,label])=>btn('tab',`${icon}<small>${label}</small>`,`data-i="${t}" class="${t===tab?'on':''}"`)).join('')+(S.goalHidden&&GOALS[S.goal||0]?btn('g-open','🎯<small>Goal</small>','aria-label="Show goal"'):'');
+  $('nav').innerHTML=[['Kitchen','🔨','Build'],['Quests','📝','Quests'],['Shop','🛍️','Shop'],['Journal','📖','Journal'],['Trophy','🏆','Trophies']].filter(([t])=>unlocked(t)).map(([t,icon,label])=>btn('tab',`${ICONS[t]||icon}<small>${label}</small>`,`data-i="${t}" class="${t===tab?'on':''}"`)).join('')+(S.goalHidden&&GOALS[S.goal||0]?btn('g-open','🎯<small>Goal</small>','aria-label="Show goal"'):'');
   top_();
 }
 const boost=m=>S.boost=Math.max(S.boost,Date.now())+m*6e4;
@@ -44,7 +46,7 @@ function tick(){
   const{W,P}=plan(Math.floor(now/T)),base=gap>60?ST.reduce((a,_,i)=>a+rate(i),0)*(P?W/P:0):working().reduce((a,i)=>a+rate(i),0);
   const g=base*(dt+Math.min(dt,Math.max(0,(S.boost-S.last)/1000)))*(gap>60?.6+.15*E('riser'):1);
   S.p+=g;S.earn[S.tier]=(S.earn[S.tier]||0)+g;S.last=now;
-  if(gap>600&&g)window.back=g;if(gap>60&&g)$('note').textContent=`Your flock made ${Math.floor(g).toLocaleString()} pebbles while you were away. Your silos hold ${S.silos.length*30} minutes.`;
+  if(gap>600&&g)window.back=g;if(gap>60&&g)$('note').textContent=`Your flock made ${fmt(g)} pebbles while you were away. Your silos hold ${S.silos.length*30} minutes.`;
   if(S.trip&&now>=S.trip.end){const n={4:1,8:2,24:5}[S.trip.h];S.relics+=n;S.trip=null;$('note').textContent=`Your explorer is back with ${n} kitchen relic${n>1?'s':''}!`;save()}
   if(S.focus&&now>=S.focus){S.focus=0;S.dew+=10;S.down+=2;$('note').textContent='Focus done: 10 dew and 2 golden down.';blip(780);draw();save()}
   act();top_();

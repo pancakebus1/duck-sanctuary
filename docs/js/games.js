@@ -19,7 +19,7 @@ function ask(t,h){$('modal').classList.toggle('dock',peek!==null&&!playing);if(p
 let peek=null;
 const close_=()=>{peek=null;unfocus();$('modal').classList.remove('dock');$('modal').style.display='none'};
 function info(i){if(i<0)return;const t=ST[i];peek=i;
-  ask(t.n,(isProd(i)?`Level ${S.lv[i]}${badge(i)}<br>${rate(i).toFixed(1)} 🪨 per second${near(i)?' with neighbor bonus':''}<br>${working().includes(i)?'Duck working':'Paused, waiting for a duck'}`:i===6?nests():'A spot for off-shift ducks')+`<br><br>${btn('l-open','Looks',`data-i="${i}"`)} ${btn('place','Move',`data-i="${i}"`)} ${btn('remove','Put away',`data-i="${i}"`)} ${isProd(i)?btn('up','Upgrade '+fmt(cost(i)),`class="go" data-i="${i}" data-need="p:${cost(i)}"`):''} ${btn('wait','Close')}`);top_()}
+  ask(t.n,(isProd(i)?`Level ${S.lv[i]}${badge(i)}<br>${fmtRate(rate(i))} 🪨 per second${near(i)?' with neighbor bonus':''}<br>${working().includes(i)?'Duck working':'Paused, waiting for a duck'}`:i===6?nests():'A spot for off-shift ducks')+`<br><br>${btn('l-open','Looks',`data-i="${i}"`)} ${btn('place','Move',`data-i="${i}"`)} ${btn('remove','Put away',`data-i="${i}"`)} ${isProd(i)?btn('up','Upgrade '+fmt(cost(i)),`class="go" data-i="${i}" data-need="p:${cost(i)}"`):''} ${btn('wait','Close')}`);top_()}
 function startGame(id){
   const L=pick(id),[name,help,pay,mins]=GAMES[id],g=$('game'),timers=[],every=(f,ms)=>timers.push(setInterval(f,ms===1000?ms:ms/(1+.12*(L-1))));
   const add=(tag,css,html='')=>{const e=document.createElement(tag);e.style.cssText=css;e.innerHTML=html;g.append(e);return e};
@@ -55,7 +55,7 @@ function startGame(id){
         const d=ducks.filter(d=>d.l===l&&d.e.isConnected&&off(d)<75).sort((a,b)=>off(a)-off(b))[0];if(d){d.e.remove();point((off(d)<28?3:1)*(d.gold?2:1))}else point(-1)}});
     every(()=>{const l=Math.random()*3|0,gold=Math.random()<.15,t=left>15?2.4:1.9,e=add('div',`position:absolute;left:${l*33.3+8}%;top:0;width:25%;pointer-events:none;animation:drop ${t}s linear forwards;${gold?'filter:drop-shadow(0 0 9px gold)':''}`,duck(l,''));ducks.push({l,e,gold});setTimeout(()=>{if(e.isConnected&&playing)point(-3);e.remove()},t*1000)},800)}
   if(id==='match'||id==='cloud'){const set=(id==='match'?'🏮⭐🌙🍀🐟🌸🍄🐌':'🧢👒🎩👑🍞🍓🥨🌽🥐🍒').match(/./gu),deal=()=>{g.textContent='';const box=add('div','display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px');let open=[],found=0;
-      set.flatMap(x=>[x,x]).sort(()=>Math.random()-.5).forEach(x=>{const b=document.createElement('button');b.className='cell';b.textContent='?';box.append(b);
+      set.flatMap(x=>[x,x]).sort(()=>Math.random()-.5).forEach(x=>{const b=document.createElement('button');b.className='cell';b.textContent='?';b.dataset.v=x;box.append(b);
         b.onclick=()=>{if(open.length>1||b.textContent!=='?')return;b.textContent=x;flip(b);open.push(b);if(open.length<2)return;
           if(open[0].textContent===x){open.forEach(o=>{o.classList.add('hit');boom(o,['✨','⭐','💛'],8)});open=[];point(1);if(++found===set.length)setTimeout(()=>playing&&deal(),400)}else setTimeout(()=>{open.forEach(o=>{o.textContent='?';flip(o)});open=[]},600)}})};deal()}
   if(id==='drop'){const PAY=[50,0,10,2,0,2,10,0,50];let chips=5,lucky=4;const balls=[];
@@ -67,7 +67,7 @@ function startGame(id){
       b.onpointerdown=()=>{if(!chips)return;chips--;show();balls.push({x:(i+.5)*11.11,r:0,e:add('div',`left:${(i+.5)*11.11}%;top:15%`)});const q=balls[balls.length-1];q.gold=Math.random()<.12;q.e.className=q.gold?'chip gold':'chip'}});
     every(()=>{for(const q of [...balls]){if(q.r<8){q.x=Math.max(5.5,Math.min(94.5,q.x+(Math.random()<.5?-5.55:5.55)));q.e.style.left=q.x+'%';q.e.style.top=20+q.r*9+'%';q.r++;continue}
         balls.splice(balls.indexOf(q),1);q.e.remove();const k=Math.min(8,q.x/11.11|0),win=PAY[k]*(k===lucky?3:1)*(q.gold?5:1);point(win);
-        if(win>=10){const j=add('div','',`${win>=50?'JACKPOT':'BIG WIN'}<br>+${win}`);j.className='jackpot';boom(j,['🪙','⭐','💰','✨'],win>=50?45:20);setTimeout(()=>j.remove(),1300)}
+        if(PAY[k]>=50){point(S.pot||20);S.pot=20}else S.pot=Math.min(100,(S.pot||20)+3);if(win>=10){const j=add('div','',`${win>=50?'JACKPOT':'BIG WIN'}<br>+${win}`);j.className='jackpot';boom(j,['🪙','⭐','💰','✨'],win>=50?45:20);setTimeout(()=>j.remove(),1300)}
         lucky=Math.random()*9|0;light();if(!chips&&!balls.length)setTimeout(()=>endGame(),1400)}},170)}
   const at=e=>{const q=g.getBoundingClientRect();return[(e.clientX-q.left)/q.width*100,(e.clientY-q.top)/q.height*100]};
   const spot=(x,y,t,size=48)=>add('div',`position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);font-size:${size}px;pointer-events:none`,t);
@@ -77,7 +77,7 @@ function startGame(id){
   if(id==='hop'){const next=()=>{g.textContent='';const good=Math.random()*9|0,bad=(good+1+(Math.random()*8|0))%9;for(let n=0;n<9;n++){const b=add('button',`left:${n%3*33+7}%;top:${(n/3|0)*31+8}%;width:64px;height:64px`,n===good?'💧':n===bad?'🐸':'🪷');b.onpointerdown=()=>{point(n===good?1:n===bad?-3:-1);next()}}};next();every(next,950)}
   if(id==='tie'){let d,from,flip;const next=()=>{g.textContent='';d=Math.random()*4|0;flip=Math.random()<.3;if(flip)spot(50,90,'🔄 Go opposite!',24);spot(50,30,'🌿',90);spot(50,70,['➡️','⬇️','⬅️','⬆️'][d],60)};next();
     g.onpointerdown=e=>from=e;g.onpointerup=e=>{if(!from)return;const x=e.clientX-from.clientX,y=e.clientY-from.clientY;from=null;if(Math.hypot(x,y)<30)return;const got=Math.abs(x)>Math.abs(y)?(x>0?0:2):(y>0?1:3);point(got===(flip?(d+2)%4:d)?1:-1);next()}}
-  if(id==='sketch'){let dots;const next=()=>{g.textContent='';const k=3+(Math.random()*4|0),r=k%2?k*2:k;dots=Array.from({length:13},(_,n)=>{const a=n/12*6.283,w=30+8*Math.cos(a*k),x=50+w*Math.cos(a),y=50+w*Math.sin(a);return{x,y,e:spot(x,y,'⚪',18)}});dots[0].e.textContent='🟡'};next();
+  if(id==='sketch'){let dots;const next=()=>{g.textContent='';const k=3+(Math.random()*4|0),r=k%2?k*2:k;dots=Array.from({length:18},(_,n)=>{const a=n/12*6.283,w=30+8*Math.cos(a*k),x=50+w*Math.cos(a),y=50+w*Math.sin(a);return{x,y,e:spot(x,y,'⚪',18)}});dots[0].e.textContent='🟡'};next();
     g.onpointermove=e=>{if(!e.buttons)return;const[x,y]=at(e);const q=dots[0];if(q&&Math.hypot(q.x-x,q.y-y)<8){q.e.textContent='🟢';dots.shift();if(dots[0])dots[0].e.textContent='🟡';else{point(1);next()}}}}
   if(id==='towel'){const next=()=>{g.textContent='';const N=Math.min(7,5+(score/5|0));let want=N;Array.from({length:N},(_,k)=>k+1).sort(()=>Math.random()-.5).forEach((w,n)=>{const b=add('button',`left:${50-(20+w*11)/2}%;top:${n*100/N+1}%;width:${20+w*11}%;height:${100/N-3}%;min-height:0`,'🧺');b.onclick=()=>{if(w!==want)return point(-1);want--;b.remove();point(1);if(!want)next()}})};next()}
   if(id==='ferry'){let x=50,y=90,held=false;const boat=spot(x,y,'⛵',34),move=()=>{boat.style.left=x+'%';boat.style.top=y+'%'};
@@ -89,9 +89,10 @@ function startGame(id){
       w.x+=.7;const wy=w.b+Math.sin(T/14)*20;w.e.style.left=w.x+'%';w.e.style.top=wy-6+'%';if(Math.hypot(w.x+8-x,wy-y)<11){point(-1);held=false;x=50;y=90;move()}if(w.x>105){w.e.remove();w=null}},30);
     every(()=>{const k=add('span',`left:${x}%;top:${y+4}%`);k.className='wake';setTimeout(()=>k.remove(),900)},200);
     const logs=[36,58].map((ly,n)=>({y:ly,x:n*55,e:spot(0,ly,'🪵',34)}));every(()=>logs.forEach(q=>{q.x=(q.x+100.6)%101;q.e.style.left=q.x+'%';if(Math.hypot(q.x-x,q.y-y)<9){point(-1);held=false;x=50;y=90;move()}}),30)}
+  MORE[id]?.({g,add,every,point});
   endGame=()=>{if(!playing)return;playing=false;$('modal').classList.remove('playing');timers.forEach(clearInterval);g.onpointerdown=g.onpointermove=g.onpointerup=null;g.textContent='';$('modal').style.display='none';
-    const coins=Math.round(score*pay*TIERS[S.tier].x*(1+.25*(L-1))),down=Math.min(5,score/6|0);S.p+=coins;S.earn[S.tier]=(S.earn[S.tier]||0)+coins;S.weed+=Math.ceil(score/4);S.down+=down;track('game',{game:id,score});if(id==='stir'&&score>=10)boost(5);
-    $('note').textContent=`${name}: ${coins} pebbles and ${down} golden down${id==='stir'&&score>=10?', plus a 5-minute boost':''}.`;S.best[id]=Math.max(S.best[id]||0,score);const goal=need(id,L),stars=Math.min(3,score*2/goal|0),up=stars>=2&&L<10&&L===(S.glv[id]||1);if(up)S.glv[id]=L+1;award(id,L,stars,score,goal);if(stars===3)S.weed+=5;draw();save();ask(name,`<div style="font-size:61px">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>Score ${score}, best combo ${best}<br><b>${up?'Level '+(L+1)+' unlocked!':L<10?'Score '+goal+' to level up.':'Top level!'}</b><br>${coins} 🪨 and ${down} ✨${stars===3?' plus 5 🌿':''}<br><br>${btn('wait','Done')}`)};
+    const coins=Math.round(score*pay*TIERS[S.tier].x*(1+.25*(L-1))*(PROD.some(n=>S.pos[n]!==null)?1:0)),down=Math.min(5,score/6|0);S.p+=coins;S.earn[S.tier]=(S.earn[S.tier]||0)+coins;S.weed+=Math.ceil(score/4);S.down+=down;track('game',{game:id,score});if(id==='stir'&&score>=10)boost(5);
+    $('note').textContent=`${name}: ${fmt(coins)} pebbles and ${down} golden down${id==='stir'&&score>=10?', plus a 5-minute boost':''}.`;S.games=(S.games||0)+1;S.best[id]=Math.max(S.best[id]||0,score);const goal=need(id,L),stars=Math.min(3,score*2/goal|0),up=stars>=2&&L<10&&L===(S.glv[id]||1);if(up)S.glv[id]=L+1;award(id,L,stars,score,goal);if(stars===3)S.weed+=5;draw();save();ask(name,`<div style="font-size:61px">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>Score ${score}, best combo ${best}<br><b>${up?'Level '+(L+1)+' unlocked!':L<10?'Score '+goal+' to level up.':'Top level!'}</b><br>${fmt(coins)} 🪨 and ${down} ✨${stars===3?' plus 5 🌿':''}<br><br>${btn('wait','Done')}`)};
 }
 let outside=false;
 $('modal').addEventListener('pointerdown',e=>outside=e.target.id==='modal');

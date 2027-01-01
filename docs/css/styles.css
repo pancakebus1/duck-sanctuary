@@ -183,3 +183,5 @@ body.busy #map *,body.busy #backdrop *{animation-play-state:paused!important}
 .chip.gold{background:radial-gradient(circle,#fff,#ffb300);box-shadow:0 0 14px 6px #ffe27a}
 body.idle #map *,body.idle #backdrop *{animation-play-state:paused!important}
 #splash{position:fixed;inset:0;z-index:4000;display:grid;place-content:center;justify-items:center;gap:8px;background:linear-gradient(#9fd8f0,#fdf1d6);color:#5b4034;font-size:24px;pointer-events:none;animation:gone .4s .7s forwards}#splash div{font-size:72px;animation:hop .45s infinite alternate}#splash i{width:160px;height:10px;border-radius:9px;border:2px solid #5b4034;background:linear-gradient(90deg,#ffc95c 50%,#fff 50%) 100% 0/200% 100%;animation:load .8s forwards}@keyframes load{to{background-position:0 0}}@keyframes gone{to{opacity:0;visibility:hidden}}
+.help{background:#fff;color:#4a2f1e;border:2px dashed #5b4034;border-radius:14px;padding:6px 10px;margin:8px 0 0}
+body.rookie #tiles button.open,body.rookie [data-a=place][data-i="0"]{animation:nudge .9s ease-in-out infinite alternate!important}@keyframes nudge{to{transform:scale(1.08);filter:brightness(1.15)}}

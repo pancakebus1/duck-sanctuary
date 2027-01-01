@@ -2,7 +2,7 @@
 // ALERTS: reminders, welcome back, daily gift and customer orders
 $('quit').onclick=()=>endGame();
 const LN=window.Capacitor?.Plugins?.LocalNotifications;
-const canAdvance=()=>{const n=TIERS[S.tier+1];return !!n&&S.p>=n.c&&levels()>=n.lv};
+const canAdvance=()=>{const n=S.tier===8?null:TIERS[S.tier+1];return !!n&&S.p>=n.c&&levels()>=n.lv};
 const fullAt=()=>S.silos.length?S.last+S.silos.length*18e5*(S.tier>=6?2:1):0;
 async function tell(tag,body){try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.showNotification('Duck Sanctuary',{body,tag});else new Notification('Duck Sanctuary',{body,tag})}catch(e){}}
 let nudged=Date.now();
