@@ -19,12 +19,12 @@ function backdrop(){const key=S.tier+S.bg;if(key===drawn)return;drawn=key;const[
   <rect width="400" height="800" fill="url(#bsky)"/><circle cx="325" cy="82" r="75" fill="url(#glow)"/><circle cx="325" cy="82" r="26" fill="${orb}"/>
   <g fill="#fff" opacity=".55"><ellipse cx="75" cy="96" rx="46" ry="13"/><ellipse cx="98" cy="86" rx="26" ry="15"/><ellipse cx="225" cy="140" rx="54" ry="11"/></g>
   ${kind==='pine'?`<path d="M-20 560L70 330l60 120 80-200 90 210 50-100 90 200z" fill="${far}" opacity=".7"/><path d="M188 305l22-55 25 58-16-9-10 14-9-12z" fill="#fff" opacity=".85"/>`:''}
-  ${hill(560,far,90)}<g opacity=".65">${row(575,far,7,15)}</g>${hill(660,near,60)}${row(700,far,5,30)}${row(800,near,6,20)}<rect width="400" height="800" fill="#000" opacity=".04"/>${MOTIF[S.bg]||''}</svg>`}
+  ${hill(560,far,90)}<g opacity=".65">${row(575,far,7,15)}</g>${hill(660,near,60)}${row(700,far,5,30)}${row(800,near,6,20)}<rect width="400" height="800" fill="#000" opacity=".04"/>${fine(kind)}${MOTIF[S.bg]||''}</svg>`}
 const cv=document.createElement('canvas');cv.id='weather';document.body.append(cv);
-const bits=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),z:.5+Math.random(),p:Math.random()*6.28}));
-let painted=0;
-function paint(t){requestAnimationFrame(paint);if(document.hidden||t-painted<33)return;painted=t;const c=cv.getContext('2d');if(!c)return;const W=innerWidth,H=innerHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}c.clearRect(0,0,W,H);const kind=theme()[6];
-  if(playing||S.fx==='lite'||document.body.classList.contains('busy')||S.sleep||(S.wx&&S.wx!=='Auto'))return;
+const bits=Array.from({length:18},()=>({x:Math.random(),y:Math.random(),z:.5+Math.random(),p:Math.random()*6.28}));
+let painted=0,slow=0;
+function paint(t){requestAnimationFrame(paint);if(document.hidden||t-painted<66)return;if(painted&&t-painted>140&&t-painted<1000)slow++;else slow=Math.max(0,slow-1);painted=t;if(slow>40&&S.fx!=='lite'&&!S.saverUsed){S.saverUsed=1;S.fx='lite';document.body.classList.add('lite');$('note').textContent='Battery saver is on. Change it in ⚙️.'}const c=cv.getContext('2d');if(!c)return;const W=innerWidth,H=innerHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}c.clearRect(0,0,W,H);const kind=theme()[6];
+  if(playing||S.fx==='lite'||document.body.classList.contains('busy')||document.body.classList.contains('idle')||S.sleep||(S.wx&&S.wx!=='Auto'))return;
   bits.forEach(b=>{const s=t/1000*b.z,up=kind==='bubble'||kind==='firefly',still_=kind==='star',speed={rain:.7,snow:.05,leaf:.07,petal:.055,seed:.035,bubble:.04,firefly:.012,star:0}[kind];
     let y=(b.y+s*speed)%1;if(up)y=1-y;if(still_)y=b.y*.7;const x=((b.x+(kind==='rain'||still_?0:Math.sin(s+b.p)*.03))%1)*W,Y=y*H,r=3.5*b.z;c.save();c.translate(x,Y);
     if(kind==='rain'){c.strokeStyle='#cfe6ff99';c.lineWidth=1.5;c.beginPath();c.moveTo(0,0);c.lineTo(-3,13*b.z);c.stroke()}

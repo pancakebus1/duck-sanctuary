@@ -2,8 +2,8 @@
 const KEY='duck-v1',WATER=[11,19,20,21,29],$=id=>document.getElementById(id);
 let S={p:0,dew:0,down:0,tasks:[],done:0,hat:0,boost:0,last:Date.now(),focus:0,streak:0,sd:0,shield:2,shell:3,cd:0,rows:5,silos:[],siloOwned:2,cds:{},deco:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
-S.lv=Array.from({length:12},(_,n)=>n).map(i=>S.lv?.[i]||1);S.pos=Array.from({length:12},(_,n)=>n).map(i=>S.pos?.[i]??null);S.own=S.own||[true,true,false,false];
-S.own=Array.from({length:12},(_,n)=>!isProd(n)||!!S.own[n]);S.weed=S.weed??10;S.dl=S.dl||[];S.earn=S.earn||[];S.claimed=S.claimed||{};
+S.lv=Array.from({length:13},(_,n)=>n).map(i=>S.lv?.[i]||1);S.pos=Array.from({length:13},(_,n)=>n).map(i=>S.pos?.[i]??null);S.own=S.own||[true,true,false,false];
+S.own=Array.from({length:13},(_,n)=>!isProd(n)||!!S.own[n]);S.weed=S.weed??10;S.dl=S.dl||[];S.earn=S.earn||[];S.claimed=S.claimed||{};
 // positions are row*9+column; older 5-wide saves are converted once
 const w9=t=>t==null?t:(t/5|0)*9+t%5;
 function wide(d){if(d.wide)return d;if(d.pos)d.pos=d.pos.map(w9);for(const k of['silos','deco'])if(d[k])d[k]=d[k].map(w9);

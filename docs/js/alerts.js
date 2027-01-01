@@ -19,7 +19,7 @@ const GUESTNAMES=['Duchess','Old Puddles','Sir Quackers','Nana Reed','Little Pip
 function orderCard(){if(!S.order&&Date.now()>=(S.nextOrder||0)){const on=PROD.filter(i=>S.pos[i]!==null);if(on.length){const i=on[Math.random()*on.length|0];S.order={i,who:(S.served||0)%5,c:Math.max(100,Math.floor(rate(i)*120))}}}
   const o=S.order;return '<p><b>Soup orders</b></p>'+(o?`<div class="card"><span>${GUESTNAMES[o.who]} wants a bowl from your ${ST[o.i].n.toLowerCase()}.<br>Reward: 2 💧, 1 ✨, 4 🌿</span>${btn('r-serve',fmt(o.c)+' 🪨',`class="go" data-need="p:${o.c}"`)}</div>`:'<p>The next customer is on the way.</p>')}
 let offered=false;
-setInterval(()=>{document.body.classList.toggle('busy',!!tab||$('modal').style.display==='grid');
+setInterval(()=>{document.body.classList.toggle('busy',!!tab||($('modal').style.display==='grid'&&!$('modal').classList.contains('dock')));
   if(!S.toured||playing||admin||$('title_')||$('tut').style.display==='block'||$('modal').style.display==='grid'||tab)return;
   const gift=S.gift!==day()&&!offered,b=window.back;if(!gift&&!b)return;offered=true;window.back=0;
   ask(b?'Welcome back!':'Daily gift',(b?`Your ducks earned <b>${fmt(b)} 🪨</b> while you were away.<br>${S.silos.length?'':'Place duck silos to earn more.<br>'}<br>`:'')+(gift?btn('r-gift','Open today’s gift 🎁','class="go"')+' ':'')+btn('wait','Close'))},1000);

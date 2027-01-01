@@ -167,3 +167,19 @@ body.busy #map *,body.busy #backdrop *{animation-play-state:paused!important}
 #view{display:flex;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none}#world{margin:auto;flex:none}
 #zoombar{display:flex;gap:10px;justify-content:center;margin:2px 0}#zoombar button{width:44px;height:40px;min-height:0}body.busy #zoombar{visibility:hidden}
 .hd{display:none}#view.zoomed .hd{display:inline}
+#modal.dock{background:transparent;place-items:end center;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}#modal.dock .box{max-height:38vh;animation:up_ .25s ease-out}@keyframes up_{from{transform:translateY(60%)}}
+.shine{position:absolute;width:18%;aspect-ratio:1;margin:-9% 0 0 -9%;border:5px solid #ffe27a;border-radius:50%;pointer-events:none;z-index:206;animation:ripple .8s forwards}
+[data-a=e-tip],[data-a=e-up]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#game>div[style*="grid-template-columns"]{height:100%;grid-auto-rows:1fr;box-sizing:border-box}#game>div[style*="grid-template-columns"] button{min-width:0!important;min-height:0!important;height:100%;padding:2px;overflow:hidden;font-size:min(38px,5.5vh)!important}#game>div[style*="grid-template-columns"] svg{width:100%;height:100%}
+#game button.cell.hit{background:#fff1a8;box-shadow:0 0 14px 5px #ffd34d}
+.wisp{position:absolute;left:-40%;width:38%;height:14px;border-top:3px solid #ffffffcc;border-radius:50%;pointer-events:none;animation:wisp 2.4s linear forwards}@keyframes wisp{to{left:110%;transform:translateY(-24px) rotate(-5deg)}}
+#game[data-g=ferry]{background:repeating-radial-gradient(ellipse 60px 14px at 50% 50%,#ffffff22 0 2px,#0000 3px 22px) 0 0/130px 70px,linear-gradient(#1d3b6e,#2f7fa8);animation:flowing 4s linear infinite}@keyframes flowing{to{background-position:130px 35px,0 0}}
+.wake{position:absolute;width:40px;height:14px;margin:-7px 0 0 -20px;border:2px solid #fff;border-radius:50%;pointer-events:none;animation:ripple .9s forwards}
+#game[data-g=drop]{background:radial-gradient(#ffd34d 2px,#0000 3px) 0 0/26px 26px,radial-gradient(circle at 50% 30%,#7b2d8e,#240a3d);border-color:#ffd34d;box-shadow:0 0 0 4px #b8860b,0 0 24px #ffd34d}
+.peg{position:absolute;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #8ff}
+.chip{position:absolute;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#e0a100);border:2px dashed #7a4d00;transition:all .16s ease-in;z-index:3}
+.cup{height:48px;display:grid;place-items:center;font-weight:800;color:#2b1700;background:#7fe0a8;border:2px solid #ffd34d;font-size:15px}.cup.big{background:#ff5d73;color:#fff}.cup.nil{background:#6d6a78;color:#fff}.cup.lucky{box-shadow:0 0 16px 6px #fff27a;transform:translateY(-6px)}
+.jackpot{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:42px;font-weight:800;color:#ffe27a;text-shadow:0 3px 0 #a3152c,0 0 18px #ffb300;z-index:5;pointer-events:none;animation:popin .35s,wiggle .6s .35s}
+.chip.gold{background:radial-gradient(circle,#fff,#ffb300);box-shadow:0 0 14px 6px #ffe27a}
+body.idle #map *,body.idle #backdrop *{animation-play-state:paused!important}
+#splash{position:fixed;inset:0;z-index:4000;display:grid;place-content:center;justify-items:center;gap:8px;background:linear-gradient(#9fd8f0,#fdf1d6);color:#5b4034;font-size:24px;pointer-events:none;animation:gone .4s .7s forwards}#splash div{font-size:72px;animation:hop .45s infinite alternate}#splash i{width:160px;height:10px;border-radius:9px;border:2px solid #5b4034;background:linear-gradient(90deg,#ffc95c 50%,#fff 50%) 100% 0/200% 100%;animation:load .8s forwards}@keyframes load{to{background-position:0 0}}@keyframes gone{to{opacity:0;visibility:hidden}}

@@ -4,7 +4,7 @@ document.addEventListener('click',e=>{
   const a=b.dataset.a,i=+b.dataset.i;
   if(a==='tab'){tab=tab===b.dataset.i?null:b.dataset.i;placing=null}
   else if(a==='place'){S.pick=null;close_();tab=null;const v='sd'.includes(b.dataset.i)?b.dataset.i:i;placing=placing===v?null:v;scrollTo(0,0);$('note').textContent=placing===null?'':'Tap a dashed spot. Side-by-side stations earn 25% more.'}
-  else if(a==='tile'){if(placing===null){const s=S.pos.indexOf(i);s<0?(WATER.includes(i)&&!S.silos.includes(i)&&!S.deco.includes(i)?pondMenu():thing(i)):info(s);return}if(placing==='n'){putDecor(i)}else if(placing==='m'){const a=S.silos.includes(from)?S.silos:S.deco;a[a.indexOf(from)]=i;if(S.style[from]){S.style[i]=S.style[from];delete S.style[from]}if(S.fancy?.[from]){S.fancy[i]=1;delete S.fancy[from]}}else if(placing==='s')S.silos.push(i);else if(placing==='d'&&S.pick){if(S.stock[S.pick]){S.stock[S.pick]--;S.deco.push(i);S.style[i]=PREMIUM[S.pick][0]}S.pick=null}else if(placing==='d'){if(S.p>=300){S.p-=300;S.deco.push(i)}}else S.pos[placing]=i;placing=null;$('note').textContent='';setTimeout(waddle,50)}
+  else if(a==='tile'){if(placing===null){const s=S.pos.indexOf(i);if(s===12){tab='Play';draw();return}s<0?(WATER.includes(i)&&!S.silos.includes(i)&&!S.deco.includes(i)?pondMenu():thing(i)):info(s);return}if(placing==='n'){putDecor(i)}else if(placing==='m'){const a=S.silos.includes(from)?S.silos:S.deco;a[a.indexOf(from)]=i;if(S.style[from]){S.style[i]=S.style[from];delete S.style[from]}if(S.fancy?.[from]){S.fancy[i]=1;delete S.fancy[from]}}else if(placing==='s')S.silos.push(i);else if(placing==='d'&&S.pick){if(S.stock[S.pick]){S.stock[S.pick]--;S.deco.push(i);S.style[i]=PREMIUM[S.pick][0]}S.pick=null}else if(placing==='d'){if(S.p>=300){S.p-=300;S.deco.push(i)}}else S.pos[placing]=i;placing=null;$('note').textContent='';setTimeout(waddle,50)}
   else if(a==='up'&&S.p>=cost(i)){S.p-=cost(i);S.lv[i]++}
   else if(a==='buy'&&S.p>=price(i)){S.p-=price(i);S.own[i]=true}
   else if(a==='focus'){S.focus=S.focus?0:Date.now()+15e5;setTimeout(waddle,50)}
@@ -17,7 +17,7 @@ document.addEventListener('click',e=>{
   else if(a==='pick')S.silos.pop();
   else if(a==='silo'&&S.shell>=2){S.shell-=2;S.siloOwned++}
   else if(a==='grow'&&canGrow()&&S.p>=growCost()){S.p-=growCost();S.cols<=S.rows&&S.cols<9?S.cols++:S.rows++;close_()}
-  else if(a==='sound')sound();
+  else if(a==='sound'){sound();close_()}
   else if(a==='wx'){const W=['Auto','Day','Dusk','Rain','Snow'];S.wx=W[(W.indexOf(S.wx||'Auto')+1)%5];sky()}
   else if(a==='frog'){S.frog=day();S.dew+=5;$('note').textContent='Postcard from a sleepy frog: “Your pond is the best nap spot.” +5 dew'}
   else if(a==='play'){const id=b.dataset.i;
@@ -28,7 +28,7 @@ document.addEventListener('click',e=>{
     $('ducks').querySelectorAll('.duck').forEach(d=>d.animate([{transform:'none'},{transform:'translateY(-18px) rotate(12deg)'},{transform:'none'}],{duration:500,iterations:3}))}
   else if(a==='photo'){tab=null;draw();photo(0);return}
   else if(a==='filter'){photo(i);return}
-  else if(a==='sleep'){S.sleep=!S.sleep;tab=null;$('map').classList.toggle('sleep',S.sleep);clearTimeout(window.nap);
+  else if(a==='sleep'){close_();S.sleep=!S.sleep;tab=null;$('map').classList.toggle('sleep',S.sleep);clearTimeout(window.nap);
     if(S.sleep){if(!amb)sound();ag.gain.setValueAtTime(.05,ac.currentTime);ag.gain.linearRampToValueAtTime(0,ac.currentTime+1800);window.nap=setTimeout(()=>{if(amb)sound()},18e5)}else if(amb)sound()}
   else if(a==='send'){ask('Send a breadcrumb gift',`Text this code to a friend. It works today and tomorrow.<br><br><input type="text" readonly style="width:100%" value="DUCK-${S.id}-${Math.floor(dayNo())}"><br><br>${btn('wait','Close')}`);return}
   else if(a==='open'){ask('Open a gift',`<input type="text" id="gift" style="width:100%" aria-label="Gift code" placeholder="DUCK-..."><br><br>${btn('redeem','Open','class="go"')} ${btn('wait','Close')}`);return}
