@@ -1,5 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
 <title>Duck Sanctuary</title>
 <meta name="claude:search" content="A cozy idle duck soup game in a storybook forest clearing. Place stations, watch ducks work and waddle, keep quests and a focus timer, catch ripples and fill a recipe journal.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,9 +10,9 @@
 <link rel="stylesheet" href="css/styles.css">
 </head><body><main>
 <div id="top"></div><div style="text-align:center;margin-top:8px"><button id="tierbtn" data-a="map"></button></div><div id="note" aria-live="polite"></div>
-<div id="goal" class="card"></div><div id="world"><div id="ring"></div><div id="map"><span class="deco" style="left:3%;top:4%">🌳</span><span class="deco" style="right:4%;top:3%">🌲</span><span class="deco" style="left:2%;bottom:5%">🍄</span><span class="deco" style="right:3%;bottom:4%">🌷</span><div id="tiles"></div><div id="ducks"></div><div id="sky"></div><div id="fx"></div><div id="guest"></div><div id="sign"></div></div></div>
+<div id="goal" class="card"></div><div id="view"><div id="world"><div id="ring"></div><div id="map"><span class="deco" style="left:3%;top:4%">🌳</span><span class="deco" style="right:4%;top:3%">🌲</span><span class="deco" style="left:2%;bottom:5%">🍄</span><span class="deco" style="right:3%;bottom:4%">🌷</span><div id="tiles"></div><div id="ducks"></div><div id="sky"></div><div id="fx"></div><div id="guest"></div><div id="sign"></div></div></div></div><div id="zoombar"><button data-a="z-out" aria-label="Zoom out">➖</button><button data-a="z-in" aria-label="Zoom in">➕</button></div>
 </main><div id="sheet"><div id="panel"></div></div><button class="corner" style="left:8px" data-a="e-set" aria-label="Settings">⚙️</button><button class="corner" style="right:8px" data-a="e-tip" aria-label="Suggest an upgrade">💡</button><button class="corner news" data-a="n-news" aria-label="News">📣</button><div id="tut" role="dialog" aria-label="Tutorial" style="display:none"></div><nav id="nav"></nav>
-<div id="modal" role="dialog" aria-label="Mini-game"><div class="box"><button id="quit" aria-label="Quit game" onclick="endGame()">✕</button><p id="gh"></p><div id="game"></div></div></div>
+<div id="modal" role="dialog" aria-label="Mini-game"><div class="box"><button id="quit" aria-label="Quit game">✕</button><p id="gh"></p><div id="game"></div></div></div>
 <script src="config.js"></script>
 <script src="js/art.js"></script>
 <script src="js/state.js"></script>
@@ -25,6 +28,8 @@
 <script src="js/hold.js"></script>
 <script src="js/decor.js"></script>
 <script src="js/artlooks.js"></script>
+<script src="js/alerts.js"></script>
+<script src="js/pond.js"></script>
 <script src="js/online.js"></script>
 <script src="js/main.js"></script>
 </body></html>

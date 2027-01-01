@@ -1,6 +1,6 @@
 // ui.js: Drawing the screen, menus and the main clock (tick).
 function top_(){
-  $('top').innerHTML=[`🪨 ${fmt(S.p)}`,`💧 ${S.dew}`,`✨ ${S.down}`,`🐚 ${S.shell}`,`🔥 ${S.streak}`].map(t=>`<span class="card" style="margin:0">${t}</span>`).join('');
+  const topHtml=[`🪨 ${fmt(S.p)}`,`💧 ${S.dew}`,`✨ ${S.down}`,`🐚 ${S.shell}`,`🔥 ${S.streak}`].map(t=>`<span class="card" style="margin:0">${t}</span>`).join('');put('top',topHtml);
   document.querySelectorAll('[data-need]').forEach(b=>{const[k,n]=b.dataset.need.split(':');b.disabled=S[k]<+n});
   document.querySelectorAll('[data-st]').forEach(e=>e.textContent=working().includes(+e.dataset.st)?'Duck working':'Paused, waiting for a duck');
   document.querySelectorAll('[data-cd]').forEach(e=>{const id=e.dataset.cd,w=Math.ceil(((S.cds[id]||0)-Date.now())/1000);e.textContent=w>0?`Ready in ${w/60|0}:${String(w%60).padStart(2,'0')}`:`30s game, ${GAMES[id][3]} min rest`});
@@ -9,11 +9,11 @@ function top_(){
 const card=(t,b)=>`<div class="card"><span>${t}</span><span>${b}</span></div>`;
 const btn=(a,t,extra='')=>`<button data-a="${a}" ${extra}>${t}</button>`;
 const put=(id,h)=>{const e=$(id);if(e._h!==h)e.innerHTML=e._h=h};
-function draw(){
+function draw(){applyPond();
   act();
   $('guest').innerHTML=S.qd&&S.qd.d===day()&&S.qd.n>=3&&S.frog!==day()?`<button data-a="frog" aria-label="A visitor">${GUESTS[S.cards.length%3][0]}</button>`:'';
-  put('tiles',Array.from({length:S.cols*S.rows},(_,n)=>{const t=(n/S.cols|0)*9+n%S.cols;const s=S.pos.indexOf(t),silo=S.silos.includes(t),dc=S.deco.indexOf(t),open=placing!==null&&(placing===11?WATER.includes(t)||RING.includes(t):!WATER.includes(t))&&s<0&&!silo&&dc<0;return `<button data-a="tile" data-i="${t}" aria-label="${s<0?'Spot':ST[s].n} ${t+1}" class="${open?'open':''}" style="z-index:${(t/9|0)*10+9}" ${open||(placing===null&&(s>=0||silo||dc>=0))?'':'disabled'}>${silo?SILO:dc>=0?decorArt(t,dc):s<0?'':artFor(s)}</button>`}).join(''));
-  const R=S.rows,H=R,m=$('map');m.style.aspectRatio=S.cols+'/'+H;m.style.setProperty('--cols',S.cols);$('tiles').style.gridTemplateColumns=`repeat(${S.cols},1fr)`;$('world').style.width=`min(100%,calc((100dvh - 215px) * ${S.cols/H}))`;
+  put('tiles',Array.from({length:S.cols*S.rows},(_,n)=>{const t=(n/S.cols|0)*9+n%S.cols;const s=S.pos.indexOf(t),silo=S.silos.includes(t),dc=S.deco.indexOf(t),open=placing!==null&&(placing===11?WATER.includes(t)||RING.includes(t):!WATER.includes(t))&&s<0&&!silo&&dc<0;return `<button data-a="tile" data-i="${t}" aria-label="${s<0?'Spot':ST[s].n} ${t+1}" class="${open?'open':''}" style="z-index:${(t/9|0)*10+9}" ${open||(placing===null&&(s>=0||silo||dc>=0||WATER.includes(t)))?'':'disabled'}>${silo?SILO:dc>=0?decorArt(t,dc):s<0?'':artFor(s)}</button>`}).join(''));
+  const R=S.rows,H=R,m=$('map');m.style.aspectRatio=S.cols+'/'+H;m.style.setProperty('--cols',S.cols);$('tiles').style.gridTemplateColumns=`repeat(${S.cols},1fr)`;size();
   $('tiles').style.gridTemplateRows=`repeat(${R},1fr)`;m.style.setProperty('--t',115/H+'%');m.style.setProperty('--b',(H-3.85)*100/H+'%');
   skin();scenery();backdrop();document.body.dataset.bg=S.bg;$('map').dataset.bl=S.bl;$('map').dataset.dk=S.dk||'';const full=(S.pos.filter(p=>p!==null).length+S.silos.length+S.deco.filter(x=>x!==null).length)/(S.cols*R-5);
   $('sign').innerHTML=canGrow()&&full>=.7?'<button data-a="sign">🪧 More room!</button>':'';
@@ -28,6 +28,7 @@ function draw(){
   if(tab==='Kitchen')h=card(`Duckweed: ${S.weed} 🌿`,btn('t-feed','Feed ducks'))+h;
   if(tab==='Trophy')h=TIERS.slice(0,Math.max(S.tier+1,S.earn.length)).map((t,n)=>card(`<b>${t.n}</b><br>Earned ${fmt(S.earn[n]||0)} 🪨<br>`+CUPS.map((c,k)=>{const need=c[1]*t.x,id=n+'-'+k;return `<span style="color:${c[2]}">🏆</span> ${c[0]} at ${fmt(need)}: ${c[4]} `+(S.claimed[id]?'✓':(S.earn[n]||0)>=need?btn('t-cup','Claim',`class="go" data-i="${id}"`):'')}).join('<br>'),'')).join('');
   if(tab==='Kitchen'&&canGrow())h+=card(`Pond size ${S.cols} × ${S.rows}`,btn('grow','Expand '+fmt(growCost()),`class="go" data-need="p:${growCost()}"`));
+  if(tab==='Quests')h+=orderCard();
   put('panel',h);
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=S.tasks[e.dataset.t].name);
   $('sheet').style.display=tab?'flex':'none';
@@ -42,7 +43,7 @@ function tick(){
   const{W,P}=plan(Math.floor(now/T)),base=gap>60?ST.reduce((a,_,i)=>a+rate(i),0)*(P?W/P:0):working().reduce((a,i)=>a+rate(i),0);
   const g=base*(dt+Math.min(dt,Math.max(0,(S.boost-S.last)/1000)))*(gap>60?.6+.15*E('riser'):1);
   S.p+=g;S.earn[S.tier]=(S.earn[S.tier]||0)+g;S.last=now;
-  if(gap>60&&g)$('note').textContent=`Your flock made ${Math.floor(g).toLocaleString()} pebbles while you were away. Your silos hold ${S.silos.length*30} minutes.`;
+  if(gap>600&&g)window.back=g;if(gap>60&&g)$('note').textContent=`Your flock made ${Math.floor(g).toLocaleString()} pebbles while you were away. Your silos hold ${S.silos.length*30} minutes.`;
   if(S.trip&&now>=S.trip.end){const n={4:1,8:2,24:5}[S.trip.h];S.relics+=n;S.trip=null;$('note').textContent=`Your explorer is back with ${n} kitchen relic${n>1?'s':''}!`;save()}
   if(S.focus&&now>=S.focus){S.focus=0;S.dew+=10;S.down+=2;$('note').textContent='Focus done: 10 dew and 2 golden down.';blip(780);draw();save()}
   act();top_();

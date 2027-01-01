@@ -1,0 +1,1 @@
+{"name": "Duck Sanctuary", "short_name": "Ducks", "start_url": "./", "display": "standalone", "background_color": "#9fd8f0", "theme_color": "#9fd8f0", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

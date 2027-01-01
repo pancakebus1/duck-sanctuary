@@ -162,3 +162,8 @@ body,button,input{touch-action:manipulation}
 [data-a=e-tip]{display:none}body.hastip [data-a=e-tip]{display:block}.corner.news{right:60px}.corner.fresh{background:#ff8f86}.fancy{filter:drop-shadow(0 0 7px gold) drop-shadow(0 0 2px #fff)}
 body.lite #map *{animation:none!important}body.lite #weather,body.lite #sky,body.lite #fx{display:none!important}
 #tiles button{font-size:calc(45cqw / var(--cols,5))}
+body.busy #map *,body.busy #backdrop *{animation-play-state:paused!important}
+#top{position:relative;z-index:350;flex-wrap:wrap}#top span{background:#fff!important;color:#2f1c10!important;border:2.5px solid #5b4034;font-size:17px;font-weight:800;text-shadow:none;background-image:none!important}
+#view{display:flex;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none}#world{margin:auto;flex:none}
+#zoombar{display:flex;gap:10px;justify-content:center;margin:2px 0}#zoombar button{width:44px;height:40px;min-height:0}body.busy #zoombar{visibility:hidden}
+.hd{display:none}#view.zoomed .hd{display:inline}

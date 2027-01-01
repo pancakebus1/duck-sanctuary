@@ -17,8 +17,8 @@ const DETAIL=[
 const clump=(x,y)=>`<path d="M${x} ${y}q2-12 6-1q3-16 7 0q4-10 6 1" fill="#7fbf65" ${line}/>`;
 ST.forEach((t,i)=>t.art=t.art.replace('</g></svg>',(DETAIL[i]||'')+clump(4,93)+clump(78,94)+'</g></svg>'));
 let scene='';
-function scenery(){const key=S.rows+','+S.cols,Wd=100*S.cols;if(scene===key&&$('scene'))return;scene=key;
-  let seed=7;const r=(a,b)=>a+(seed=(seed*16807)%2147483647)/2147483647*(b-a),H=100*S.rows,dry=(x,y)=>((x-250)/165)**2+((y-250)/165)**2>1;
+function scenery(){const[,,,pf,pm]=PONDS[S.pond||0],k=SIZES[S.pondSize??1][1],key=[S.rows,S.cols,S.pond,S.pondSize]+'',Wd=100*S.cols;if(scene===key&&$('scene'))return;scene=key;
+  let seed=7;const r=(a,b)=>a+(seed=(seed*16807)%2147483647)/2147483647*(b-a),H=100*S.rows,dry=(x,y)=>((x-250)/(165*k))**2+((y-250)/(165*k))**2>1;
   const many=(n,f)=>{let out='';for(let i=0;i<n;i++){const x=r(12,Wd-22),y=r(16,H-12);if(dry(x,y))out+=f(x,y)}return out};
   const pond='M250 112C320 105 392 150 386 225C398 300 360 390 268 386C195 398 112 355 115 270C100 190 165 118 250 112Z';
   const flower=(x,y)=>{const c=['#ff9fbd','#fff','#ffd34d','#c3a6f2'][r(0,4)|0];return `<g fill="${c}" ${line} stroke-width="1.5">`+[[0,-5],[5,0],[0,5],[-5,0]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="4"/>`).join('')+`<circle cx="${x}" cy="${y}" r="3" fill="#f2a93b"/></g>`};
@@ -32,6 +32,6 @@ function scenery(){const key=S.rows+','+S.cols,Wd=100*S.cols;if(scene===key&&$('
   <path d="M14 ${H-8}Q90 ${H-70} 130 360" fill="none" stroke="#e8d3a0" stroke-width="30" stroke-linecap="round" stroke-dasharray="2 38"/>
   <path d="M0 18H${Wd}M0 28H${Wd}" stroke="#a9774f" stroke-width="5"/>${fence}
   ${many(90,(x,y)=>`<path d="M${x} ${y}q1-9 4 0q3-12 6 0q3-8 5 0" fill="none" stroke="#4f8a4c" stroke-width="2" stroke-linecap="round"/>`)}${many(30,flower)}
-  <g filter="url(#rough)">${stones}<path d="${pond}" style="fill:var(--water)" ${line} stroke-width="4"/><path d="${pond}" fill="#0b5a7a22" transform="translate(45 48) scale(.82)"/></g>
+  <defs><linearGradient id="rainbow"><stop stop-color="#ff9fbd"/><stop offset=".35" stop-color="#ffe27a"/><stop offset=".65" stop-color="#8fe0b0"/><stop offset="1" stop-color="#9fb8ff"/></linearGradient></defs><g transform="translate(250 250) scale(${k}) translate(-250 -250)"><g filter="url(#rough)">${stones}<path d="${pond}" style="fill:${pf||'var(--water)'}" ${line} stroke-width="4"/><path d="${pond}" fill="#0b5a7a22" transform="translate(45 48) scale(.82)"/></g>
   <path d="M160 190q20-14 40 0m90 140q22-12 44 0M185 320q14-9 30 0M300 165q14-9 30 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>
-  ${pad(170,235)}${pad(322,215,1)}${pad(235,345,1)}${pad(280,155)}${reed(128,300)}${reed(372,335)}${reed(362,170)}</svg>`)}
+  ${pad(170,235)}${pad(322,215,1)}${pad(235,345,1)}${pad(280,155)}${reed(128,300)}${reed(372,335)}${reed(362,170)}${pm?[[190,205],[305,245],[215,305],[285,325],[195,265]].map(([x,y])=>`<text x="${x}" y="${y}" font-size="22" fill="#fff" opacity=".85">${pm}</text>`).join(''):''}</g></svg>`)}

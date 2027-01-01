@@ -33,7 +33,7 @@ function dress(el,d,job,arrived){
 function send(el,d,job,n){
   const R=S.rows,at=job[0]==='w'||job[0]==='a'?S.pos[+job.slice(1)]:job==='i'?S.pos[6]:null;
   let x,y,flip=false;
-  if(job==='s'){const q=POND[(d+n)%3],slot=POND[els.filter(e=>e&&e!==el&&e.dataset.s==='s').length%3]||q;x=slot[0]*5/S.cols;y=slot[1]*100/R}
+  if(job==='s'){const q=POND[(d+n)%3],slot=POND[els.filter(e=>e&&e!==el&&e.dataset.s==='s').length%3]||q;const z=SIZES[S.pondSize??1][1];x=(50+(slot[0]+7.5-50)*z-7.5)*5/S.cols;y=(2.5+(slot[1]+.4-2.5)*z-.4)*100/R}
   else if(at===null){x=8+d*7;y=(R-.75)*100/R}
   else{const c=at%9,r=at/9|0,w=job[0]==='w';x=(w?(c?c*20-11:9):c*20+(job==='i'?4:2.5))*5/S.cols;y=(r+(w?.05:job==='a5'?-.12:job==='i'?.2:.05))*100/R;flip=w&&!c}
   el.dataset.s=job;delete el.dataset.there;el.style.visibility='';clearTimeout(el.t);

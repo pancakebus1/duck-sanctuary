@@ -5,7 +5,7 @@ ST.forEach(t=>t.art=t.art.replace('aria-hidden="true">','aria-hidden="true"><g c
 S.looks=S.looks||[];S.bl=S.bl||'';S.bg=S.bg||'';
 const LOOKS=[['bl','snow','Snow-capped buildings','down',8],['bl','candy','Candy buildings','down',12],['bl','ink','Ink sketch buildings','shell',3],['bl','gold','Gilded buildings','eggs',30],['bg','autumn','Autumn woods','down',10],['bg','night','Starry night','shell',4],['bg','paper','Sketchbook paper','shell',2],['bg','sunset','Candy sunset','eggs',25]];
 const ICON={down:'✨',shell:'🐚',eggs:'🥚'};
-const looks=()=>ask('Looks',['bl','bg','dk'].map(t=>`<p><b>${{bl:'Buildings',bg:'Backgrounds',dk:'Ducks'}[t]}</b></p><div class="card">Classic${btn('c-look',S[t]?'Use':'In use',`data-i="${t}:"`)}</div>`+LOOKS.filter(l=>l[0]===t).map(([,k,n,c,v])=>`<div class="card"><span>${n}</span>${btn('c-look',S[t]===k?'In use':S.looks.includes(k)?'Use':v+' '+ICON[c],`data-i="${t}:${k}" ${S.looks.includes(k)||S[c]>=v?'':'disabled'}`)}</div>`).join('')).join('')+btn('wait','Close'));
+const looks=()=>ask('Looks',['bl','bg'].map(t=>`<p><b>${{bl:'Buildings',bg:'Backgrounds',dk:'Ducks'}[t]}</b></p><div class="card">Classic${btn('c-look',S[t]?'Use':'In use',`data-i="${t}:"`)}</div>`+LOOKS.filter(l=>l[0]===t).map(([,k,n,c,v])=>`<div class="card"><span>${n}</span>${btn('c-look',S[t]===k?'In use':S.looks.includes(k)?'Use':v+' '+ICON[c],`data-i="${t}:${k}" ${S.looks.includes(k)||S[c]>=v?'':'disabled'}`)}</div>`).join('')).join('')+btn('wait','Close'));
 const CFG=window.DUCK_CONFIG||{};let auth=null;try{auth=JSON.parse(localStorage.getItem('duck-auth'))}catch(e){}
 if(String(CFG.key).startsWith('sb_secret')){CFG.url='';console.error('Secret key in config.js: remove it and delete it in Supabase.')}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -29,7 +29,7 @@ async function visit(id){const[r]=await api('/rest/v1/profiles?select=name,layou
   ask(esc(r.name)+'’s pond',`<div style="display:grid;grid-template-columns:repeat(${cols},1fr);background:var(--grass);border-radius:14px">${Array.from({length:cols*rows},(_,n)=>{const t=(n/cols|0)*9+n%cols,i=at.indexOf(t);return `<div style="aspect-ratio:1;${WATER.includes(t)?'background:var(--water)':''}">${ST[i]?.art||''}</div>`}).join('')}</div>${duck(0,'')&&''}<br>${btn('c-like','💗 Like',`data-i="${esc(id)}"`)} ${btn('wait','Close')}`)}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a^="c-"]');if(!b)return;const a=b.dataset.a.slice(2),k=b.dataset.i;
   try{if(a==='shop')looks();else if(a==='acct')account();
-  else if(a==='look'){const[t,n]=k.split(':'),l=LOOKS.find(x=>x[0]===t&&x[1]===n);if(n&&!S.looks.includes(n)){if(S[l[3]]<l[4])return;S[l[3]]-=l[4];S.looks.push(n)}S[t]=n;save();draw();looks()}
+  else if(a==='look'){const[t,n]=k.split(':'),l=LOOKS.find(x=>x[0]===t&&x[1]===n);if(n&&!S.looks.includes(n)){if(S[l[3]]<l[4])return;S[l[3]]-=l[4];S.looks.push(n)}S[t]=n;save();draw();t==='dk'?shopDucks():looks()}
   else if(a==='in'||a==='up'){const email=$('em').value.trim(),password=$('pw').value,name=$('nm').value.trim()||'Duck friend';
     const d=await api(a==='up'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',a==='up'?{email,password,data:{name}}:{email,password});
     if(!d.access_token)return say('Check your email to confirm, then sign in.');synced=false;keep(d);if(a==='up'){synced=true;await push()}else await pull(true);account()}
