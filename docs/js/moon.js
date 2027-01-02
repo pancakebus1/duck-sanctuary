@@ -1,7 +1,7 @@
 // moon.js: The Moon world, rocket and visits to earlier lands.
 // MOON: a second world, the rocket, and visits to earlier lands
 const EARTH=[0,1,2,3,7,8,9,10],MOONP=[13,14,15,16];
-const moonArt=b=>svg(`<ellipse cx="50" cy="90" rx="45" ry="9" fill="#0003"/>${b}`);
+const moonArt=b=>svg(`<ellipse cx="50" cy="90" rx="45" ry="9" fill="#0003"/>${b.replaceAll('$'+'{O}',O)}`);
 [['Moon cheese fondue',30,0,'Tastes like moonlight.','<path d="M16 48h68q0 40-34 40T16 48z" fill="#8d8fc4" ${O}/><ellipse cx="50" cy="48" rx="36" ry="11" fill="#ffe27a" ${O}/><circle cx="40" cy="47" r="4" fill="#e8b93a"/><circle cx="62" cy="50" r="3" fill="#e8b93a"/>'],
 ['Stardust bakery',60,3000,'Buns that glitter.','<path d="M14 88V54a36 32 0 0172 0v34z" fill="#c9b6ff" ${O}/><path d="M36 88V68q14-14 28 0v20z" fill="#3b2f66" ${O}/><path d="M50 6l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z" fill="#ffe27a" ${O}/>'],
 ['Comet tea cart',130,20000,'Brewed at very high speed.','<path d="M20 44h56v32H20z" fill="#7fd8d0" ${O}/><circle cx="32" cy="80" r="10" fill="#555" ${O}/><circle cx="66" cy="80" r="10" fill="#555" ${O}/><path d="M48 44q4-30 40-34-18 14-22 34z" fill="#ff9f5a" ${O}/>'],
